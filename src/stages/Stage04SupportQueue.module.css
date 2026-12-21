@@ -1,0 +1,155 @@
+.agent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.agentIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+}
+
+.agentTitle {
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.agentStatus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+  animation: blink 1.4s ease-in-out infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.queueCard {
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-app);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.queueText {
+  font-size: 17px;
+  color: var(--text-primary);
+}
+
+.badgeWrap {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  font-weight: 800;
+  color: var(--brand-primary);
+}
+
+.hash {
+  font-family: var(--font-mono);
+  font-size: 18px;
+}
+
+.queueInput {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--brand-primary);
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed transparent;
+  padding: 0 2px;
+  width: auto;
+  min-width: 2ch;
+  outline: none;
+  cursor: text;
+  transition: border-color var(--duration) var(--ease), background var(--duration) var(--ease);
+}
+
+.queueInput:hover {
+  border-bottom-color: #94a3b8;
+}
+
+.queueInput:focus {
+  border-bottom-color: var(--brand-primary);
+  background: var(--brand-soft);
+  border-radius: 4px 4px 0 0;
+}
+
+.wait {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.progressTrack {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand-primary), #818cf8);
+  transition: width 600ms var(--ease);
+}
+
+.holdMusic {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-deceptive);
+}
+
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.bars i {
+  width: 3px;
+  background: #a5b4fc;
+  border-radius: 2px;
+  animation: eq 1s ease-in-out infinite;
+}
+
+.bars i:nth-child(1) { height: 6px; }
+.bars i:nth-child(2) { height: 12px; animation-delay: 0.15s; }
+.bars i:nth-child(3) { height: 8px; animation-delay: 0.3s; }
+.bars i:nth-child(4) { height: 14px; animation-delay: 0.45s; }
+.bars i:nth-child(5) { height: 5px; animation-delay: 0.6s; }
+
+@keyframes eq {
+  50% {
+    transform: scaleY(0.4);
+  }
+}
+
+.proceed {
+  animation: fade-in 260ms var(--ease);
+}

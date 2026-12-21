@@ -1,0 +1,110 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #eef2ff, #fdf2f8);
+  border: 1px solid #e0e7ff;
+}
+
+.bannerArt {
+  width: 110px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.bannerTitle {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.bannerText {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.buttonArea {
+  position: relative;
+  height: 150px;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(79, 70, 229, 0.04), transparent 50%),
+    var(--bg-app);
+  border: 1px dashed #cbd5e1;
+  overflow: hidden;
+}
+
+.keep,
+.cancel {
+  position: absolute;
+  transition:
+    left 260ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    top 260ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    transform var(--duration) var(--ease),
+    background var(--duration) var(--ease);
+}
+
+.keep.slotA {
+  left: 50%;
+  top: 26px;
+  transform: translateX(-50%);
+}
+
+.keep.slotB {
+  left: 50%;
+  top: 96px;
+  transform: translateX(-50%) scale(0.92);
+}
+
+.cancel.slotB {
+  left: 50%;
+  top: 104px;
+  transform: translateX(-50%) scale(var(--target-scale, 1));
+}
+
+.cancel.slotA {
+  left: 50%;
+  top: 42px;
+  transform: translateX(-50%) scale(var(--target-scale, 1));
+}
+
+.keep.slotA:hover {
+  transform: translateX(-50%) translateY(-1px);
+}
+
+.perks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-deceptive);
+}
+
+.perks svg {
+  color: var(--warning);
+}
+
+@media (max-width: 520px) {
+  .banner {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .bannerArt {
+    width: 76px;
+  }
+
+  .keep {
+    width: calc(100% - 24px);
+    font-size: 14px;
+    padding: 13px 12px;
+  }
+
+  .buttonArea {
+    height: 156px;
+  }
+}
