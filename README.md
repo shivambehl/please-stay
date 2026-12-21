@@ -31,7 +31,9 @@ The production build uses relative asset paths (`base: './'`), so `dist/` can be
 
 The site deploys automatically through GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main`.
 
-Live site: _added after the first deployment._
+Live site: [https://shivambehl.github.io/please-stay/](https://shivambehl.github.io/please-stay/)
+
+Repository: [https://github.com/shivambehl/please-stay](https://github.com/shivambehl/please-stay)
 
 ## Project layout
 
