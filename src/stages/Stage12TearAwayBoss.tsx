@@ -82,48 +82,95 @@ export default function Stage12TearAwayBoss({ dailyModifier, onComplete, onTrapT
     const id = window.setInterval(() => {
       if (tornRef.current || progressRef.current <= 0) return;
       if (performance.now() - lastMove.current > 1200 && !draggingRef.current) {
-        setValue(Math.max(0, progressRef.current - 0.004 * (dailyModifier === 'double_drift' ? 2 : 1)));
+        setValue(Math.max(0, progressRef.current - 0.0015 * (dailyModifier === 'double_drift' ? 2 : 1)));
       }
     }, 50);
     return () => window.clearInterval(id);
   }, [dailyModifier]);
 
+  const dragOrigin = useRef({ y: 0, progress: 0 });
+
   const progressFromPointer = (clientY: number) => {
     const rect = ticketRef.current?.getBoundingClientRect();
-    if (!rect) return 0;
-    const top = rect.top + 18;
-    const bottom = rect.bottom - 18;
-    return (clientY - top) / (bottom - top);
+    if (!rect) return progressRef.current;
+    const track = Math.max(rect.height - 36, 1);
+    // Progress follows how far the pointer has travelled downward since the drag began.
+    return dragOrigin.current.progress + (clientY - dragOrigin.current.y) / track;
   };
 
-  const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+  const beginDrag = (clientX: number, clientY: number) => {
     if (tornRef.current) return;
-    event.preventDefault();
+    const rect = ticketRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    // Start from the scissors handle, or by swiping anywhere along the tear line near the current tear.
+    const nearLine = Math.abs(clientX - (rect.left + rect.width / 2)) < rect.width * 0.3;
+    const withinTicket = clientY >= rect.top - 30 && clientY <= rect.bottom + 30;
+    if (!nearLine || !withinTicket) return;
+    dragOrigin.current = { y: clientY, progress: progressRef.current };
     draggingRef.current = true;
     setDragging(true);
     lastMove.current = performance.now();
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      /* ignore */
-    }
   };
 
-  const onPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!draggingRef.current || tornRef.current) return;
-    event.preventDefault();
-    const target = progressFromPointer(event.clientY);
-    // Only allow steady forward movement; jumping far ahead is capped.
-    if (target > progressRef.current) {
-      advanceTo(Math.min(target, progressRef.current + 0.08));
-    } else {
-      lastMove.current = performance.now();
-    }
-  };
+  useEffect(() => {
+    const move = (event: globalThis.PointerEvent) => {
+      if (!draggingRef.current || tornRef.current) return;
+      if (event.cancelable) event.preventDefault();
+      const target = progressFromPointer(event.clientY);
+      // Only allow steady forward movement; jumping far ahead is capped.
+      if (target > progressRef.current) {
+        advanceTo(Math.min(target, progressRef.current + 0.08));
+      } else {
+        lastMove.current = performance.now();
+      }
+    };
+    const end = () => {
+      draggingRef.current = false;
+      setDragging(false);
+    };
+    // Touch events keep the swipe alive on mobile even if the browser cancels the pointer stream.
+    const touchStart = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touch || !ticketRef.current?.contains(event.target as Node)) return;
+      beginDrag(touch.clientX, touch.clientY);
+      if (draggingRef.current && event.cancelable) event.preventDefault();
+    };
+    const touchMove = (event: TouchEvent) => {
+      if (!draggingRef.current || tornRef.current) return;
+      const touch = event.touches[0];
+      if (!touch) return;
+      if (event.cancelable) event.preventDefault();
+      const target = progressFromPointer(touch.clientY);
+      if (target > progressRef.current) {
+        advanceTo(Math.min(target, progressRef.current + 0.08));
+      } else {
+        lastMove.current = performance.now();
+      }
+    };
+    const touchEnd = (event: TouchEvent) => {
+      if (event.touches.length === 0) end();
+    };
+    window.addEventListener('pointermove', move, { passive: false });
+    window.addEventListener('pointerup', end);
+    window.addEventListener('touchstart', touchStart, { passive: false });
+    window.addEventListener('touchmove', touchMove, { passive: false });
+    window.addEventListener('touchend', touchEnd);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('touchstart', touchStart);
+      window.removeEventListener('touchmove', touchMove);
+      window.removeEventListener('touchend', touchEnd);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const onPointerUp = () => {
-    draggingRef.current = false;
-    setDragging(false);
+  const onPointerDown = (event: PointerEvent<HTMLElement>) => {
+    if (tornRef.current) return;
+    beginDrag(event.clientX, event.clientY);
+    if (draggingRef.current && event.currentTarget instanceof HTMLButtonElement) {
+      event.preventDefault();
+    }
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -157,7 +204,7 @@ export default function Stage12TearAwayBoss({ dailyModifier, onComplete, onTrapT
       </p>
 
       <div className={`${s.stageArea} ${torn ? s.isTorn : ''}`}>
-        <div ref={ticketRef} className={`${s.ticket} ${torn ? s.ticketTorn : ''}`}>
+        <div ref={ticketRef} className={`${s.ticket} ${torn ? s.ticketTorn : ''}`} onPointerDown={onPointerDown}>
           <div className={`${s.half} ${s.left}`}>
             <div className={s.certInner}>
               <img src={brand.logo} alt="" className={s.certLogo} width={120} height={32} />
@@ -218,9 +265,6 @@ export default function Stage12TearAwayBoss({ dailyModifier, onComplete, onTrapT
               className={`${s.scissors} ${dragging ? s.scissorsActive : ''}`}
               style={{ top: `calc(18px + (100% - 36px) * ${progress})`, transform: `translate(-50%, -50%) scale(${handleScale})` }}
               onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={onPointerUp}
               onKeyDown={onKeyDown}
               onKeyUp={onKeyUp}
               onContextMenu={(event) => event.preventDefault()}

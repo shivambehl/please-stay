@@ -1,0 +1,237 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(6px);
+  animation: fade-in 240ms var(--ease);
+  overflow-y: auto;
+}
+
+.dialog {
+  width: min(920px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 28px;
+  padding: 26px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 40px 90px -30px rgba(15, 23, 42, 0.6);
+  animation: rise 320ms var(--ease);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.receiptCol {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.receipt {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  filter: drop-shadow(0 14px 22px rgba(15, 23, 42, 0.18));
+  animation: print 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+
+@keyframes print {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.victory {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.victory img {
+  width: 92px;
+  height: 92px;
+  flex-shrink: 0;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--keep-plan);
+}
+
+.title {
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+}
+
+.statLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.statValue {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.newBest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.shareBox {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text-primary);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  color: var(--text-primary);
+  transition: background var(--duration) var(--ease), transform var(--duration) var(--ease), border-color var(--duration) var(--ease);
+}
+
+.button:hover {
+  background: var(--bg-app);
+  border-color: #cbd5e1;
+}
+
+.buttonPrimary {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #ffffff;
+}
+
+.buttonPrimary:hover {
+  background: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
+}
+
+.buttonGreen {
+  background: var(--keep-plan);
+  border-color: var(--keep-plan);
+  color: #ffffff;
+}
+
+.buttonGreen:hover {
+  background: var(--keep-plan-hover);
+  border-color: var(--keep-plan-hover);
+}
+
+.copied {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--keep-plan);
+  min-height: 18px;
+}
+
+@media (max-width: 760px) {
+  .overlay {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .dialog {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+    gap: 18px;
+    max-height: none;
+  }
+
+  .receipt {
+    max-width: 300px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .victory img {
+    width: 72px;
+    height: 72px;
+  }
+}

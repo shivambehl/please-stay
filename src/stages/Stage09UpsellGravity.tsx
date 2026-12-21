@@ -307,19 +307,36 @@ export default function Stage09UpsellGravity({ dailyModifier, onComplete, onTrap
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
 
-        ctx.font = `800 ${Math.round(11 * boost)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const labelWidth = ctx.measureText(well.label).width + 14;
-        const ly = well.y + well.radius + 16;
-        ctx.fillStyle = 'rgba(255,255,255,0.92)';
-        roundRect(ctx, well.x - labelWidth / 2, ly - 10, labelWidth, 20, 10);
+      });
+
+      // Offer labels sit in fixed, evenly spaced lanes so orbiting wells never make them overlap.
+      const labelAnchors = [112, 320, 528];
+      const labelY = 104;
+      ctx.font = `800 ${Math.round(11 * boost)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      wells.forEach((well, index) => {
+        const lx = labelAnchors[index] ?? well.x;
+        const labelWidth = ctx.measureText(well.label).width + 16;
+        const labelHeight = Math.round(20 * Math.min(boost, 1.25));
+
+        ctx.beginPath();
+        ctx.moveTo(lx, labelY + labelHeight / 2);
+        ctx.lineTo(well.x, well.y - well.radius - 4);
+        ctx.strokeStyle = `${well.color}66`;
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.96)';
+        roundRect(ctx, lx - labelWidth / 2, labelY - labelHeight / 2, labelWidth, labelHeight, labelHeight / 2);
         ctx.fill();
         ctx.strokeStyle = well.color;
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1.25;
         ctx.stroke();
         ctx.fillStyle = well.color;
-        ctx.fillText(well.label, well.x, ly + 0.5);
+        ctx.fillText(well.label, lx, labelY + 0.5);
       });
 
       // Shredder
@@ -333,7 +350,8 @@ export default function Stage09UpsellGravity({ dailyModifier, onComplete, onTrap
       ctx.font = `700 ${Math.round(11 * boost)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
       ctx.fillStyle = '#475569';
       ctx.textAlign = 'center';
-      ctx.fillText('SHRED CANCELLATION TOKEN HERE', W / 2, H - 112);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillText('SHREDDER', W / 2, H - 30);
 
       // Token
       let tx = token.x;
@@ -370,12 +388,6 @@ export default function Stage09UpsellGravity({ dailyModifier, onComplete, onTrap
       ctx.fillText('Cancellation Token', 0, 1);
       ctx.restore();
 
-      if (!dragging && !completed && !returning) {
-        ctx.font = `600 ${Math.round(12 * boost)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
-        ctx.fillStyle = '#64748b';
-        ctx.textAlign = 'center';
-        ctx.fillText('Drag me down to the shredder', home.x, home.y + tokenH / 2 + 26);
-      }
     };
 
     updateWells();
