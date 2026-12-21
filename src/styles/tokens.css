@@ -1,0 +1,35 @@
+:root {
+  --bg-app: #f6f8fc;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #0f172a;
+  --border-subtle: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-deceptive: #94a3b8;
+  --brand-primary: #4f46e5;
+  --brand-primary-hover: #4338ca;
+  --brand-soft: #eef2ff;
+  --keep-plan: #059669;
+  --keep-plan-hover: #047857;
+  --warning: #d97706;
+  --panic-red: #e11d48;
+
+  /* 0.0 on Stage 1 → 1.0 on Stage 12 */
+  --stress-level: 0;
+
+  --shadow-stress: rgba(79, 70, 229, calc(0.08 + var(--stress-level) * 0.04));
+  --panic-tint: rgba(225, 29, 72, calc(var(--stress-level) * 0.16));
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration: 180ms;
+
+  --shadow-card:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px -12px var(--shadow-stress),
+    0 0 0 calc(var(--stress-level) * 1px) var(--panic-tint);
+}
