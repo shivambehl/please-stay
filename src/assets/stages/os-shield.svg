@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="System security alert shield">
+  <title>System security alert</title>
+  <path d="M32 5l22 8v16c0 14-9 24-22 30C19 53 10 43 10 29V13z" fill="#2563EB" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 5v54C19 53 10 43 10 29V13z" fill="#3B82F6"/>
+  <path d="M32 17l12 21H20z" fill="#F59E0B" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="30.5" y="23" width="3" height="8" rx="1.5" fill="#0F172A"/>
+  <circle cx="32" cy="34.5" r="1.8" fill="#0F172A"/>
+</svg>

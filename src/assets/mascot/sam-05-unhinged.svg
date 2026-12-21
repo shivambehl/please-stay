@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Synergy Sam, unhinged">
+  <title>Synergy Sam — unhinged</title>
+  
+  <g id="shake-lines" fill="none" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round">
+    <path d="M18 60l-8-8"/>
+    <path d="M14 84H4"/>
+    <path d="M182 60l8-8"/>
+    <path d="M186 84h10"/>
+    <path d="M24 36l-6-8"/>
+    <path d="M176 36l6-8"/>
+  </g>
+  <g id="cloud-body">
+
+    <circle cx="64" cy="116" r="31.75" fill="#0F172A"/>
+    <circle cx="100" cy="88" r="43.75" fill="#0F172A"/>
+    <circle cx="138" cy="116" r="31.75" fill="#0F172A"/>
+    <rect x="60.25" y="112.25" width="81.5" height="35.5" rx="17.75" fill="#0F172A"/>
+
+    <circle cx="64" cy="116" r="28.25" fill="#FFFFFF"/>
+    <circle cx="100" cy="88" r="40.25" fill="#FFFFFF"/>
+    <circle cx="138" cy="116" r="28.25" fill="#FFFFFF"/>
+    <rect x="63.75" y="115.75" width="74.5" height="28.5" rx="14.25" fill="#FFFFFF"/>
+
+    <clipPath id="cloudClip">
+      <circle cx="64" cy="116" r="28.25"/>
+      <circle cx="100" cy="88" r="40.25"/>
+      <circle cx="138" cy="116" r="28.25"/>
+      <rect x="63.75" y="115.75" width="74.5" height="28.5" rx="14.25"/>
+    </clipPath>
+    <g clip-path="url(#cloudClip)">
+      <rect x="30" y="124" width="142" height="30" fill="#E0E7FF"/>
+    </g>
+  </g>
+  
+  <g id="headset" transform="rotate(-9 100 90)">
+    <path d="M44 104V92c0-31 25-52 56-52s56 21 56 52v12" fill="none" stroke="#4F46E5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="34" y="94" width="16" height="30" rx="7" fill="#4F46E5" stroke="#0F172A" stroke-width="3"/>
+    <rect x="150" y="94" width="16" height="30" rx="7" fill="#4F46E5" stroke="#0F172A" stroke-width="3"/>
+    <path d="M42 122c0 16 10 24 26 24" fill="none" stroke="#4F46E5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="71" cy="146" r="5.5" fill="#4F46E5" stroke="#0F172A" stroke-width="2.5"/>
+  </g>
+  <g id="face" stroke="#0F172A" stroke-linecap="round" stroke-linejoin="round">
+
+    <circle cx="82" cy="92" r="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="2"/>
+    <circle cx="118" cy="92" r="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="2"/>
+    <path d="M82 92c0-3 4-3 4 0s-6 5-8 0 4-9 9-8" fill="none" stroke-width="2.2"/>
+    <path d="M118 92c0-3 4-3 4 0s-6 5-8 0 4-9 9-8" fill="none" stroke-width="2.2"/>
+    <path d="M74 80l-4-5M90 78l2-6M110 78l-2-6M126 80l4-5" fill="none" stroke="#E11D48" stroke-width="1.8"/>
+    <path d="M78 76q6-4 12 0M110 76q6-4 12 0" fill="none" stroke-width="3"/>
+    <path d="M80 108l6 8 6-7 7 8 7-8 6 7 7-8" fill="#FFFFFF" stroke-width="3"/>
+  </g>
+  
+  <g id="tie" transform="rotate(28 100 146)">
+    <path d="M93 145h14l-3 7h-8z" fill="#E11D48" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M96 151h8l5 24-9 8-9-8z" fill="#E11D48" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M98 156h4" stroke="#BE123C" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  
+  
+</svg>
