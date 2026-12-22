@@ -262,7 +262,6 @@
   }
 
   .art {
-    order: -1;
     padding: 16px;
     flex-direction: row;
     flex-wrap: wrap;
@@ -292,8 +291,35 @@
 }
 
 @media (max-width: 480px) {
+  .main {
+    padding: 20px 16px 28px;
+    gap: 22px;
+  }
+
+  .title {
+    margin-top: 12px;
+    font-size: 42px;
+  }
+
+  .lead {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
   .modes {
+    margin-top: 20px;
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .mode {
+    padding: 14px 16px;
+    gap: 6px;
+  }
+
+  .fine {
+    margin-top: 12px;
   }
 
   .badges {

@@ -6,3 +6,6 @@ dist-ssr
 *.local
 coverage
 .vite
+
+# Playwright playtest screenshots and traces
+playtest-artifacts/

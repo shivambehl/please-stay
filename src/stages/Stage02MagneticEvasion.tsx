@@ -365,11 +365,18 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
       ctx.textBaseline = 'middle';
       const displayScale = canvas.getBoundingClientRect().width / LOGICAL_W || 1;
       const textBoost = Math.min(1.55, Math.max(1, 0.82 / displayScale));
+      // Keep both lines inside the decoy button even when the mobile font is enlarged.
+      const decoyTextWidth = decoy.w - 28;
       ctx.font = `800 ${Math.round(20 * textBoost)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
-      ctx.fillText('Upgrade to Pro Max', decoy.x + decoy.w / 2, decoy.y + decoy.h / 2 - 9 * textBoost);
+      ctx.fillText('Upgrade to Pro Max', decoy.x + decoy.w / 2, decoy.y + decoy.h / 2 - 9 * textBoost, decoyTextWidth);
       ctx.font = `600 ${Math.round(12 * Math.min(textBoost, 1.3))}px 'Plus Jakarta Sans', system-ui, sans-serif`;
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.fillText('Only ₹2,499/mo more · Recommended', decoy.x + decoy.w / 2, decoy.y + decoy.h / 2 + 15 * textBoost);
+      ctx.fillText(
+        'Only ₹2,499/mo more · Recommended',
+        decoy.x + decoy.w / 2,
+        decoy.y + decoy.h / 2 + 15 * textBoost,
+        decoyTextWidth,
+      );
 
       // Fleeing cancel button
       ctx.save();
