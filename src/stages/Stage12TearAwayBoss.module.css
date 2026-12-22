@@ -300,20 +300,33 @@
 
   .certDetails {
     grid-template-columns: 1fr 1fr;
-    margin: 0 58px 0 10px;
-    gap: 6px 60px;
+    /* Equal side margins keep the column gap centred on the perforation. */
+    margin: 0 4px;
+    gap: 6px 84px;
   }
 
   .certDetails > div:nth-child(odd) {
-    padding-right: 4px;
+    padding-right: 0;
   }
 
   .certDetails > div:nth-child(even) {
-    padding-left: 4px;
+    padding-left: 0;
+    /* Leave the right edge for Synergy Sam. */
+    padding-right: 36px;
+  }
+
+  .certDetails dt,
+  .certDetails dd {
+    white-space: nowrap;
+  }
+
+  .certDetails dt {
+    font-size: 9px;
+    letter-spacing: 0.04em;
   }
 
   .certDetails dd {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .certNo {
@@ -329,6 +342,37 @@
     width: 52px;
     height: 52px;
     right: 2px;
+  }
+
+  /* Keep the 48px touch target, and draw a smaller handle so it stays clear of the detail labels. */
+  .scissors {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .scissors::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    border: 2px solid var(--brand-primary);
+    background: #ffffff;
+    box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45);
+    z-index: -1;
+  }
+
+  .scissorsActive::before {
+    background: var(--brand-soft);
+  }
+
+  /* Keep both torn halves inside the stage area on narrow screens. */
+  .ticketTorn .left {
+    transform: translateX(-10px) rotate(-5deg);
+  }
+
+  .ticketTorn .right {
+    transform: translateX(10px) rotate(5deg);
   }
 
   .stamp {

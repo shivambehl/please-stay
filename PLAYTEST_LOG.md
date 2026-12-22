@@ -141,3 +141,65 @@ Visual recheck:
 - Stage 9 on desktop and mobile: the shredded paper strips end in rounded tips inside the canvas.
 - Desktop Stage 12 mid-tear: the scissors and Synergy Sam sit clear of “Enabled”, “HAPPINESS”, and “Guaranteed*”.
 - Mobile Stage 12: the narrowed detail columns wrap awkwardly. “AUTO-RENEW” breaks into “AUTO-” and “RENEW”, “Valued Customer” and “₹999 / month” wrap onto two lines, and the scissors still covers the start of “Enabled”, leaving “bled” visible. This layout regression is carried into iteration 3.
+
+---
+
+## Iteration 3
+
+### Matrix
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Desktop campaign, 1440×900 | Pass | All 12 stages completed. Stage 11 tile selection was exercised, and the mute control stayed at “Mute sound”. |
+| Mobile touch campaign, 375×812 | Pass for gameplay | All 12 stages completed with touch input. Landing headline bottom y=170 and primary CTA bottom y=470, within the 812px viewport. |
+| Daily Gauntlet, 1440×900 | Pass | “Stage 1 of 5 · Daily · Tiny Cancel Buttons”. All 5 stages completed. |
+| State reset | Pass | Same document after **Speedrun Again**. Timer `00:00.06`, plan `Pro ₹999/mo`, stress `0.000`, mascot `sam-01`, Stage 1 of 12. |
+| Network / console / canvas | Pass | 0 console errors, 0 page errors, and 0 failed requests in all three journeys. |
+| Share text | Pass | Copied in all three journeys. |
+
+### P0 (Blockers)
+
+- None.
+
+### P1 (UX / Visual / Mobile)
+
+- Mobile Stage 12 certificate details, carried over from iteration 2. The mobile detail grid has unequal side margins (`10px` on the left and `58px` on the right), which shifts the column gap to the left of the perforation. The right-hand labels then start underneath the scissors, so mid-tear the scissors hides the start of “Enabled”. The narrow columns also wrap “AUTO-RENEW” as “AUTO-” / “RENEW”, and wrap “Valued Customer” and “₹999 / month”.
+
+### P2 (Polish)
+
+- Mobile top bar truncates the page title to “CloudSynergy Pro — Accou…”.
+- After the certificate is torn, the cancelled stamp lies across some of the certificate details.
+- Mobile full-page screenshots can show the sticky top bar at its scrolled position. The viewport screenshot shows the header once, in place.
+
+### Targeted fixes
+
+1. `src/stages/Stage12TearAwayBoss.module.css`: on screens up to 520px wide, use equal side margins so the gap between detail columns stays centred on the tear line and clear of the 48px scissors handle. Reserve space on the right of the right-hand column for Synergy Sam, and keep each label and value on one line at a slightly smaller size. Desktop layout and tear mechanics stay as they are.
+2. `src/stages/Stage12TearAwayBoss.module.css`: after the first mobile recheck, the scissors circle still touched the “HAPPINESS” label during the tear, and the torn left half moved far enough left that the stage area clipped the start of “Valued Customer”. On narrow screens, keep the 48px scissors touch target and draw the visible handle smaller inside it. Move the torn halves apart by 10px with a 5° rotation so both halves stay inside the stage area.
+
+### Verification after fixes
+
+- `npm run typecheck`: exit 0.
+- `npm test`: 4 files, 49 tests passed.
+- `npm run build`: exit 0.
+- Playwright suite, saved in `playtest-artifacts/iter-3-after/`: exit 0.
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Desktop campaign, 1440×900 | Pass | All 12 stages completed. 2 accidental upgrades and the Stage 1 secret skip. Share grid `⚡🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨🟩`. Receipt downloaded. |
+| Mobile touch campaign, 375×812 | Pass | All 12 stages completed with touch, including Canvas Stages 2 and 9, the Stage 7 hold, and the Stage 12 tear. Landing headline bottom y=170 and primary CTA bottom y=470, within the 812px viewport. |
+| Daily Gauntlet, 1440×900 | Pass | “Stage 1 of 5 · Daily · Tiny Cancel Buttons”. All 5 stages completed. Daily personal best saved in `localStorage`. |
+| State reset | Pass | **Speedrun Again** stayed in the same document. Timer `00:00.05` as the restarted run began, plan `Pro ₹999/mo`, stress `0.000`, mascot `sam-01`, Stage 1 of 12, receipt closed. |
+| Network / console / canvas | Pass | 0 console errors, 0 page errors, 0 failed responses, no broken images, no horizontal overflow. Stage 2 canvas, Stage 9 canvas, and the 880×1480 receipt canvas contained non-uniform pixels. |
+| Share text | Pass | Desktop, mobile, and daily clipboard contents matched the displayed five-line share text, with no `undefined`, `NaN`, or stage spoilers. |
+| Stage 11 CAPTCHA | Pass | Taps selected a CAPTCHA tile. Failed verification showed “Incorrect. Clearly you need CloudSynergy Pro.” Mute stayed “Mute sound”. Artwork was readable on desktop and mobile. |
+
+Visual recheck:
+
+- Mobile Stage 12 before tearing: “SUBSCRIBER / Valued Customer”, “BILLING / ₹999 / month”, “AUTO-RENEW / Enabled”, and “HAPPINESS / Guaranteed*” each fit on one line.
+- Mobile Stage 12 at 46% torn: the scissors handle sits between the columns, and “HAPPINESS” and “Guaranteed*” are fully visible. Synergy Sam stays at the right edge, clear of the text.
+- Mobile Stage 12 after tearing: both halves remain inside the stage area, and “Valued Customer” and “₹999 / month” are fully visible. The cancelled stamp crosses the centre of the torn certificate.
+- Desktop Stage 12 mid-tear: detail labels remain clear of the scissors and Synergy Sam.
+- Stage 1 swapped button, Stage 2 mobile decoy text, Stage 9 shredder strips, mobile landing, and the receipt layout remain clean.
+- Remaining P2: the mobile top bar truncates “CloudSynergy Pro — Account & Billing” to “CloudSynergy Pro — Accou…”. Mobile full-page captures of scrolled stages place the sticky top bar at the scrolled viewport position; the viewport capture shows one header in its normal place.
+
+Iteration 3 ends with no remaining P0 or P1 issues.
