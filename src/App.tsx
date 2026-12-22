@@ -158,6 +158,18 @@ export default function App() {
     };
   }, [screen, stageIndex, run?.id, run?.modifier]);
 
+  // Ask before leaving only while a Campaign or Daily run is in progress.
+  // The Landing screen and the Receipt modal leave the page without a prompt.
+  useEffect(() => {
+    if (screen !== 'playing' || !run) return;
+    const confirmLeave = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', confirmLeave);
+    return () => window.removeEventListener('beforeunload', confirmLeave);
+  }, [screen, run]);
+
   // Unlock audio on first interaction
   useEffect(() => {
     const unlock = () => sound.unlock();
@@ -246,6 +258,7 @@ export default function App() {
           dailyModifier: run.modifier,
           elapsedMs: finalElapsed,
           stageSplitsMs: [...splits.current],
+          stageIds: [...run.stageIds],
           stageOutcomes: [...outcomes.current],
           accidentalUpgrades: upgradesRef.current,
           guiltPopupsDismissed: guiltRef.current,

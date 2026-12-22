@@ -58,6 +58,11 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
     let corneredSince = 0;
     let spokeCorner = false;
     let dpr = 1;
+    let pinnedUntil = 0;
+    let pinCooldownUntil = 0;
+    const PIN_MS = 1200;
+    const PIN_SPEED = 45;
+    const EDGE_MARGIN = 10;
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -83,6 +88,16 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
       const nearBottom = button.y + btnH >= LOGICAL_H - 4;
       return (nearLeft || nearRight) && (nearTop || nearBottom);
     };
+
+    const isNearWall = () => {
+      const nearLeft = button.x <= EDGE_MARGIN;
+      const nearRight = button.x + btnW >= LOGICAL_W - EDGE_MARGIN;
+      const nearTop = button.y <= EDGE_MARGIN;
+      const nearBottom = button.y + btnH >= LOGICAL_H - EDGE_MARGIN;
+      return nearLeft || nearRight || nearTop || nearBottom;
+    };
+
+    const isPinned = () => performance.now() < pinnedUntil;
 
     const complete = () => {
       if (completed) return;
@@ -133,9 +148,12 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
 
       const speed = Math.hypot(button.vx, button.vy);
       const cornered = isCornered();
-      const padding = event.pointerType === 'touch' ? 28 : 6;
+      const pinned = isPinned();
+      const basePadding = event.pointerType === 'touch' ? 28 : 6;
+      // While the button is pinned, the click area grows by 14px on every side.
+      const padding = pinned ? basePadding + 14 : cornered || speed < 40 ? basePadding : 0;
       const rect = buttonRect();
-      if (inside(rect, p.x, p.y, cornered || speed < 40 ? padding : 0) && (cornered || speed < 60)) {
+      if (inside(rect, p.x, p.y, padding) && (pinned || cornered || speed < 60)) {
         complete();
       }
     };
@@ -186,7 +204,8 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
         }
         const speed = Math.hypot(button.vx, button.vy);
         const cornered = isCornered();
-        if (inside(buttonRect(), pointer.x, pointer.y, 28) && (cornered || speed < 60)) complete();
+        const pinned = isPinned();
+        if (inside(buttonRect(), pointer.x, pointer.y, pinned ? 42 : 28) && (pinned || cornered || speed < 60)) complete();
       }
     };
     canvas.addEventListener('keydown', onKey);
@@ -202,8 +221,14 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
 
       const cx = button.x + btnW / 2;
       const cy = button.y + btnH / 2;
+      const pinnedNow = now < pinnedUntil;
 
-      if (pointer.active && !completed) {
+      if (pinnedNow) {
+        button.vx = 0;
+        button.vy = 0;
+      }
+
+      if (pointer.active && !completed && !pinnedNow) {
         // Distance from pointer to the nearest point on the button.
         const nx = Math.max(button.x, Math.min(pointer.x, button.x + btnW));
         const ny = Math.max(button.y, Math.min(pointer.y, button.y + btnH));
@@ -276,6 +301,13 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
           button.y += cy < decoy.y + decoy.h / 2 ? -overlapY : overlapY;
           button.vy *= -0.3;
         }
+      }
+
+      if (!completed && !pinnedNow && now >= pinCooldownUntil && isNearWall() && Math.hypot(button.vx, button.vy) < PIN_SPEED) {
+        pinnedUntil = now + PIN_MS;
+        pinCooldownUntil = pinnedUntil + 700;
+        button.vx = 0;
+        button.vy = 0;
       }
 
       if (isCornered()) {
@@ -387,19 +419,38 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
       roundRect(ctx, button.x, button.y, btnW, btnH, 10);
       ctx.fill();
       ctx.restore();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = cornered ? '#059669' : '#94a3b8';
-      if (!cornered) ctx.setLineDash([6, 4]);
+      const pinned = isPinned();
+      const pulse = pinned ? (Math.sin(performance.now() / 110) + 1) / 2 : 0;
+      if (pinned) {
+        const spread = 4 + pulse * 7;
+        ctx.strokeStyle = `rgba(5, 150, 105, ${0.25 + pulse * 0.45})`;
+        ctx.lineWidth = 3 + pulse * 2;
+        roundRect(ctx, button.x - spread, button.y - spread, btnW + spread * 2, btnH + spread * 2, 14);
+        ctx.stroke();
+      }
+      ctx.lineWidth = pinned ? 3 : 2;
+      ctx.strokeStyle = pinned || cornered ? '#059669' : '#94a3b8';
+      if (!cornered && !pinned) ctx.setLineDash([6, 4]);
       roundRect(ctx, button.x, button.y, btnW, btnH, 10);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = cornered ? '#047857' : '#64748b';
-      ctx.font = `700 ${Math.round(15 * scale * textBoost)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+      ctx.fillStyle = pinned || cornered ? '#047857' : '#64748b';
+      const label = 'Confirm Cancellation';
+      const subLabel = 'Trapped! Click!';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Confirm Cancellation', button.x + btnW / 2, button.y + btnH / 2 + 1);
+      if (pinned) {
+        ctx.font = `700 ${Math.round(14 * scale * textBoost)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+        ctx.fillText(label, button.x + btnW / 2, button.y + btnH / 2 - 7 * textBoost, btnW - 12);
+        ctx.font = `800 ${Math.round(10.5 * Math.min(textBoost, 1.3))}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+        ctx.fillStyle = '#059669';
+        ctx.fillText(subLabel, button.x + btnW / 2, button.y + btnH / 2 + 10 * textBoost, btnW - 12);
+      } else {
+        ctx.font = `700 ${Math.round(15 * scale * textBoost)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+        ctx.fillText(label, button.x + btnW / 2, button.y + btnH / 2 + 1);
+      }
 
-      if (cornered) {
+      if (cornered && !pinned) {
         ctx.font = `700 ${Math.round(11 * textBoost)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
         ctx.fillStyle = '#059669';
         const labelY = button.y < LOGICAL_H / 2 ? button.y + btnH + 16 : button.y - 10;

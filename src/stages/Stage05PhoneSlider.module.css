@@ -122,19 +122,44 @@
 }
 
 .footerLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
-  background: none;
-  padding: 0;
+  background: transparent;
+  padding: 0 2px;
   font-size: inherit;
   color: var(--text-deceptive);
-  text-decoration: underline dotted;
-  text-underline-offset: 2px;
+  text-decoration: none;
   cursor: pointer;
+  vertical-align: baseline;
+}
+
+/* Transparent 44×44 tap target around the small footer link, kept at full size under tiny_targets. */
+.footerLink::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  background: transparent;
 }
 
 .footerLink:hover,
 .footerLink:focus-visible {
   color: var(--text-secondary);
+  text-decoration: underline;
+  text-decoration-color: rgba(100, 116, 139, 0.7);
+  text-underline-offset: 2px;
+}
+
+.footerLink:focus-visible {
+  outline: 2px solid rgba(79, 70, 229, 0.45);
+  outline-offset: 1px;
+  border-radius: 3px;
 }
 
 .footerLinkActive {

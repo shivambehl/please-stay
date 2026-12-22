@@ -139,6 +139,7 @@
 }
 
 .skip {
+  position: relative;
   border: none;
   background: transparent;
   color: #cbd5e1;
@@ -148,6 +149,17 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   transition: color 300ms var(--ease);
+}
+
+.skip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc(40px / var(--target-scale, 1)));
+  height: max(100%, calc(40px / var(--target-scale, 1)));
+  transform: translate(-50%, -50%);
+  background: transparent;
 }
 
 .skip:hover,

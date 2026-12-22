@@ -6,7 +6,8 @@ import { sound } from '../engine/sound';
 import styles from './stages.module.css';
 import s from './Stage07HoldToConfirm.module.css';
 
-const HOLD_MS = 6000;
+const HOLD_MS = 4200;
+const HOLD_SECONDS = (HOLD_MS / 1000).toFixed(1);
 const RADIUS = 84;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
@@ -41,7 +42,7 @@ export default function Stage07HoldToConfirm({ onComplete, onTrapTriggered, onMa
     setRestartVisible(false);
     setConfettiVisible(false);
     sound.play('stage');
-    onMascotSpeak('You held on for the full six seconds. I respect it. I hate it, but I respect it.');
+    onMascotSpeak(`You held on for the full ${HOLD_SECONDS} seconds. I respect it. I hate it, but I respect it.`);
     window.setTimeout(() => onComplete({}), 450);
   }, [onComplete, onMascotSpeak]);
 
@@ -50,14 +51,14 @@ export default function Stage07HoldToConfirm({ onComplete, onTrapTriggered, onMa
     const elapsed = performance.now() - startRef.current;
     setProgress(Math.min(1, elapsed / HOLD_MS));
 
-    if (elapsed >= 1500 && !fired.current.battery) {
+    if (elapsed >= 1000 && !fired.current.battery) {
       fired.current.battery = true;
       setBatteryVisible(true);
       setDistraction('battery');
       sound.play('pop');
       onMascotSpeak('Oh no, your battery is low! Better stop and plug in.');
     }
-    if (elapsed >= 3000 && !fired.current.restart) {
+    if (elapsed >= 2000 && !fired.current.restart) {
       fired.current.restart = true;
       setRestartVisible(true);
       setRestartCount(3);
@@ -65,7 +66,7 @@ export default function Stage07HoldToConfirm({ onComplete, onTrapTriggered, onMa
       sound.play('buzzer');
       onMascotSpeak('Your system is restarting! Quick, cancel the restart!');
     }
-    if (elapsed >= 4800 && !fired.current.confetti) {
+    if (elapsed >= 3100 && !fired.current.confetti) {
       fired.current.confetti = true;
       setConfettiVisible(true);
       setRestartVisible(false);
@@ -163,11 +164,11 @@ export default function Stage07HoldToConfirm({ onComplete, onTrapTriggered, onMa
     onTrapTriggered('guilt_popup');
   };
 
-  const seconds = (progress * 6).toFixed(1);
+  const seconds = (progress * (HOLD_MS / 1000)).toFixed(1);
 
   return (
     <div className={styles.stage}>
-      <h1 className={styles.heading}>Press and HOLD for 6.0 seconds to confirm you hate productivity.</h1>
+      <h1 className={styles.heading}>Press and HOLD for {HOLD_SECONDS} seconds to confirm you hate productivity.</h1>
       <p className={styles.subcopy}>
         Keep the button pressed with your mouse, finger, or the Spacebar. Releasing early resets your progress.
       </p>
@@ -184,7 +185,7 @@ export default function Stage07HoldToConfirm({ onComplete, onTrapTriggered, onMa
           onKeyDown={onKeyDown}
           onKeyUp={onKeyUp}
           onContextMenu={(event) => event.preventDefault()}
-          aria-label="Press and hold for 6 seconds to confirm cancellation"
+          aria-label={`Press and hold for ${HOLD_SECONDS} seconds to confirm cancellation`}
         >
           <svg className={s.ring} viewBox="0 0 200 200" aria-hidden="true">
             <circle cx="100" cy="100" r={RADIUS} className={s.ringTrack} />
@@ -198,7 +199,7 @@ export default function Stage07HoldToConfirm({ onComplete, onTrapTriggered, onMa
             />
           </svg>
           <span className={s.holdLabel}>
-            <span className={`${s.holdTime} tabular`}>{done ? '6.0s' : `${seconds}s`}</span>
+            <span className={`${s.holdTime} tabular`}>{done ? `${HOLD_SECONDS}s` : `${seconds}s`}</span>
             <span className={s.holdHint}>{done ? 'Confirmed' : holding ? 'Keep holding…' : 'Hold to confirm'}</span>
           </span>
         </button>

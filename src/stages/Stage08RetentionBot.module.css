@@ -24,7 +24,8 @@
   border-radius: 50%;
   background: #e0e7ff;
   border: 2px solid rgba(255, 255, 255, 0.8);
-  overflow: hidden;
+  /* Visible overflow lets the close button's enlarged touch area extend past the avatar. */
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -33,6 +34,8 @@
   height: 100%;
   object-fit: cover;
   transform: scale(1.25) translateY(4px);
+  border-radius: 50%;
+  clip-path: circle(50%);
 }
 
 .closeInAvatar {
@@ -50,6 +53,18 @@
   place-items: center;
   cursor: pointer;
   transform: scale(var(--target-scale, 1));
+}
+
+/* Keep the tiny × visually small, with a transparent touch area of at least 40×40px even when tiny_targets shrinks it. */
+.closeInAvatar::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc(40px / var(--target-scale, 1)));
+  height: max(100%, calc(40px / var(--target-scale, 1)));
+  transform: translate(-50%, -50%);
+  background: transparent;
 }
 
 .closeInAvatar:hover,

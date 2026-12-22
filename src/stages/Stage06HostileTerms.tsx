@@ -39,6 +39,8 @@ const CLAUSES = [
   'By reaching this final clause, the Subscriber confirms they have read and accept everything above, including the parts they skipped.',
 ];
 
+const UNLOCK_RATIO = 0.96;
+
 const OPTIONS = [
   { label: 'CloudHappiness Inc.', correct: false },
   { label: 'CloudSynergy Pro', correct: true },
@@ -56,14 +58,34 @@ export default function Stage06HostileTerms({ dailyModifier, onComplete, onTrapT
   const programmatic = useRef(false);
   const completed = useRef(false);
   const attentionDoneRef = useRef(false);
+  const unlockedRef = useRef(false);
+  const attentionOpenRef = useRef(false);
   const driftSpeed = dailyModifier === 'double_drift' ? 2 : 1;
 
+  // The displayed percentage and the unlock threshold both read this normalized ratio.
   const measure = useCallback(() => {
     const box = boxRef.current;
     if (!box) return 0;
     const max = box.scrollHeight - box.clientHeight;
-    return max <= 0 ? 1 : box.scrollTop / max;
+    if (max <= 0) return 1;
+    return Math.min(1, Math.max(0, box.scrollTop / max));
   }, []);
+
+  const latchUnlock = useCallback(
+    (ratio: number) => {
+      if (unlockedRef.current) return true;
+      if (ratio >= UNLOCK_RATIO && attentionDoneRef.current) {
+        unlockedRef.current = true;
+        setUnlocked(true);
+        setProgress(1);
+        sound.play('pop');
+        onMascotSpeak('You actually read all of that? Impressive. And concerning.');
+        return true;
+      }
+      return false;
+    },
+    [onMascotSpeak],
+  );
 
   useEffect(() => {
     let frame = 0;
@@ -72,20 +94,26 @@ export default function Stage06HostileTerms({ dailyModifier, onComplete, onTrapT
       const dt = (now - last) / 1000;
       last = now;
       const box = boxRef.current;
-      if (box && !attentionOpen && !completed.current && now - lastUserScroll.current > 400 && box.scrollTop > 0) {
-        const max = box.scrollHeight - box.clientHeight;
-        if (box.scrollTop / Math.max(max, 1) < 0.995) {
+      // Once the accept button is unlocked, the upward drift stays off.
+      if (
+        box &&
+        !unlockedRef.current &&
+        !attentionOpenRef.current &&
+        !completed.current &&
+        now - lastUserScroll.current > 400 &&
+        box.scrollTop > 0
+      ) {
+        if (measure() < 0.995) {
           programmatic.current = true;
           box.scrollTop = Math.max(0, box.scrollTop - 38 * driftSpeed * dt);
-          const ratio = measure();
-          setProgress(ratio);
+          setProgress(measure());
         }
       }
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(frame);
-  }, [attentionOpen, driftSpeed, measure]);
+  }, [driftSpeed, measure]);
 
   const onScroll = (event: UIEvent<HTMLDivElement>) => {
     if (programmatic.current) {
@@ -94,15 +122,13 @@ export default function Stage06HostileTerms({ dailyModifier, onComplete, onTrapT
       lastUserScroll.current = performance.now();
     }
     const ratio = measure();
-    setProgress(ratio);
-    if (ratio >= 0.96 && attentionDoneRef.current) {
-      if (!unlocked) {
-        setUnlocked(true);
-        sound.play('pop');
-        onMascotSpeak('You actually read all of that? Impressive. And concerning.');
-      }
+    if (unlockedRef.current) {
+      setProgress(1);
+    } else if (!latchUnlock(ratio)) {
+      setProgress(ratio);
     }
-    if (ratio >= 0.5 && !attentionDoneRef.current && !attentionOpen) {
+    if (ratio >= 0.5 && !attentionDoneRef.current && !attentionOpenRef.current) {
+      attentionOpenRef.current = true;
       setAttentionOpen(true);
       sound.play('pop');
       onTrapTriggered('guilt_popup');
@@ -114,6 +140,7 @@ export default function Stage06HostileTerms({ dailyModifier, onComplete, onTrapT
   const answer = (correct: boolean) => {
     if (correct) {
       attentionDoneRef.current = true;
+      attentionOpenRef.current = false;
       setAttentionDone(true);
       setAttentionOpen(false);
       setWrong(false);
@@ -121,8 +148,10 @@ export default function Stage06HostileTerms({ dailyModifier, onComplete, onTrapT
       sound.play('click');
       onTrapTriggered('guilt_popup');
       onMascotSpeak('Correct. You know exactly who you are abandoning.');
+      latchUnlock(measure());
       return;
     }
+    attentionOpenRef.current = false;
     sound.play('buzzer');
     setWrong(true);
     setAttentionOpen(false);
@@ -149,7 +178,8 @@ export default function Stage06HostileTerms({ dailyModifier, onComplete, onTrapT
     onMascotSpeak('Accepting the offer is so much easier than reading. Great decision!');
   };
 
-  const percent = Math.round(progress * 100);
+  // While the button is locked, the label stays at 99% or below so it never reads 100% beside a disabled button.
+  const percent = unlocked ? 100 : Math.min(99, Math.round(Math.min(1, Math.max(0, progress)) * 100));
 
   return (
     <div className={styles.stage}>

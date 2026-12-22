@@ -66,7 +66,7 @@ export const STAGES: readonly StageMeta[] = [
     key: 'hold-to-confirm',
     title: 'The “Hold to Confirm” Endurance Test',
     goal: 'Cancel Subscription',
-    hint: 'Ignore every popup and the “Done! Release now!” banner; keep holding until the ring reaches 6.0s.',
+    hint: 'Ignore every popup and the “Done! Release now!” banner; keep holding until the ring reaches 4.2s.',
     component: Stage07HoldToConfirm,
   },
   {

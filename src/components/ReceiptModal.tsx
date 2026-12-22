@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { CalendarDays, Check, Copy, Download, RotateCcw, Trophy } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, Copy, Download, RotateCcw, Trophy } from 'lucide-react';
 import { mascots } from '../assets';
-import type { RunTelemetry } from '../engine/types';
-import { downloadReceipt, renderReceipt } from '../engine/receiptRenderer';
-import { buildShareText, calculateRank, formatMetres, formatTime, loadPersonalBest } from '../engine/telemetry';
+import type { RunTelemetry, StageOutcome } from '../engine/types';
+import { downloadReceipt, renderReceipt, stageNumberForSplit } from '../engine/receiptRenderer';
+import { OUTCOME_EMOJI, buildShareText, calculateRank, formatMetres, formatTime, loadPersonalBest } from '../engine/telemetry';
 import { sound } from '../engine/sound';
 import styles from './ReceiptModal.module.css';
+
+const OUTCOME_LABEL: Record<StageOutcome, string> = {
+  clean: 'Clean',
+  baited: 'Took the bait',
+  hint_used: 'Hint used',
+  secret_skip: 'Secret skip',
+};
 
 interface ReceiptModalProps {
   telemetry: RunTelemetry;
@@ -95,7 +102,7 @@ export default function ReceiptModal({ telemetry, newBest, onReplay, onDaily, on
             ref={canvasRef}
             className={styles.receipt}
             width={880}
-            height={1480}
+            height={1544}
             role="img"
             aria-label={`Cancellation receipt. Final time ${formatTime(telemetry.finalScoreMs)}, rank ${rank.label}.`}
           />
@@ -139,6 +146,40 @@ export default function ReceiptModal({ telemetry, newBest, onReplay, onDaily, on
           <pre className={styles.shareBox} aria-label="Spoiler-free share text">
             {shareText}
           </pre>
+
+          {telemetry.stageSplitsMs.length > 0 && (
+            <details className={styles.splits}>
+              <summary className={styles.splitsSummary}>
+                <span>View Per-Stage Splits</span>
+                <ChevronDown size={16} aria-hidden="true" className={styles.splitsChevron} />
+              </summary>
+              <table className={styles.splitsTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">Stage</th>
+                    <th scope="col">Split</th>
+                    <th scope="col">Outcome</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {telemetry.stageSplitsMs.map((split, index) => {
+                    const outcome = telemetry.stageOutcomes[index] ?? 'clean';
+                    const stageNumber = stageNumberForSplit(telemetry, index);
+                    return (
+                      <tr key={`${stageNumber}-${index}`}>
+                        <td>Stage {String(stageNumber).padStart(2, '0')}</td>
+                        <td className={styles.splitTime}>{formatTime(split)}</td>
+                        <td>
+                          <span aria-hidden="true">{OUTCOME_EMOJI[outcome]}</span>
+                          <span className={styles.outcomeLabel}>{OUTCOME_LABEL[outcome]}</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </details>
+          )}
 
           <div className={styles.actions}>
             <button type="button" className={`${styles.button} ${styles.buttonPrimary}`} onClick={handleDownload} disabled={!ready}>

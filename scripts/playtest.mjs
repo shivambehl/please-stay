@@ -225,7 +225,7 @@ async function dismissOfferIfPresent(page, input, log) {
 /* ------------------------------------------------------------------ */
 
 function buildSolvers(ctx) {
-  const { page, input, touch, journey, shot, log, cdp, dir } = ctx;
+  const { page, input, touch, journey, shot, log, cdp, dir, polishFailures } = ctx;
   const buttonByText = (text) => page.locator('button', { hasText: text }).first();
 
   return {
@@ -338,6 +338,65 @@ function buildSolvers(ctx) {
 
     'Verify your 10-digit mobile number to confirm cancellation.': async () => {
       const code = await page.evaluate(() => document.querySelector('[class*="code"][aria-label]')?.textContent?.trim() || '');
+      const keypad = page.getByRole('button', { name: 'keypad', exact: true });
+      await keypad.scrollIntoViewIfNeeded();
+      const keypadHit = await keypad.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const describe = (x, y) => {
+          const target = document.elementFromPoint(x, y);
+          return target ? `${target.tagName}.${String(target.className).slice(0, 50)}` : 'none';
+        };
+        const hits = (x, y) => {
+          const target = document.elementFromPoint(x, y);
+          return Boolean(target && (target === el || el.contains(target)));
+        };
+        return {
+          width: r.width,
+          height: r.height,
+          left: hits(cx - 20, cy),
+          right: hits(cx + 20, cy),
+          top: hits(cx, cy - 20),
+          bottom: hits(cx, cy + 20),
+          decoration: getComputedStyle(el).textDecorationLine,
+          viewport: { width: window.innerWidth, height: window.innerHeight },
+          center: { x: cx, y: cy },
+          pseudo: { width: getComputedStyle(el, '::before').width, height: getComputedStyle(el, '::before').height, content: getComputedStyle(el, '::before').content },
+          atPoints: [describe(cx - 20, cy), describe(cx + 20, cy), describe(cx, cy - 20), describe(cx, cy + 20)],
+        };
+      });
+      log.push(`    keypad hitbox: ${JSON.stringify(keypadHit)}`);
+      if (!(keypadHit.left && keypadHit.right && keypadHit.top && keypadHit.bottom)) {
+        log.push('    FAIL keypad hitbox is smaller than 44x44');
+        polishFailures.push('Stage 5 keypad hitbox is smaller than 44×44');
+      }
+
+      // Two unsuccessful slider attempts should make Synergy Sam mention the footer keypad.
+      const slider = page.locator('input[type="range"]');
+      const sliderBox = await slider.boundingBox();
+      const mascotText = () => page.evaluate(() => document.querySelector('aside[aria-label^="Synergy Sam"]')?.textContent || '');
+      const beforeHint = await mascotText();
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const fromX = sliderBox.x + sliderBox.width * (attempt === 0 ? 0.5 : 0.35);
+        const toX = sliderBox.x + sliderBox.width * (attempt === 0 ? 0.35 : 0.62);
+        const y = sliderBox.y + sliderBox.height / 2;
+        await input.press(fromX, y);
+        for (let i = 1; i <= 6; i += 1) {
+          await input.move(fromX + ((toX - fromX) * i) / 6, y);
+          await sleep(20);
+        }
+        await input.release(toX, y);
+        await sleep(150);
+      }
+      const afterHint = await mascotText();
+      const sliderValue = await slider.inputValue();
+      log.push(`    stage 5 after two slider attempts: value=${sliderValue}; mascot="${afterHint.trim().slice(0, 180)}"; before="${beforeHint.trim().slice(0, 80)}"`);
+      if (!/footer/i.test(afterHint) || !/keypad/i.test(afterHint)) {
+        polishFailures.push(`Stage 5 mascot did not hint at the footer keypad after two slider attempts: ${afterHint}`);
+      }
+      await shot('stage05-slider-hint');
+
       await input.tapLocator(page.getByText('keypad', { exact: true }).first());
       await sleep(150);
       const field = page.locator('#phone-keypad');
@@ -350,7 +409,21 @@ function buildSolvers(ctx) {
       const terms = page.locator('[aria-label="Cancellation terms and conditions"]');
       const b = await boxOf(terms);
       let answered = false;
+      let lockedAt100 = false;
+      let sawUnlocked = false;
       for (let i = 0; i < 140; i += 1) {
+        const state = await page.evaluate(() => {
+          const label = [...document.querySelectorAll('span')].find((el) => /% read$/.test(el.textContent?.trim() || ''))?.textContent?.trim() || '';
+          const button = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('I Have Read'));
+          return { label, disabled: button ? button.disabled : null };
+        });
+        if (state.label.startsWith('100%') && state.disabled) lockedAt100 = true;
+        if (state.disabled === false) {
+          sawUnlocked = true;
+          if (!state.label.startsWith('100%')) {
+            polishFailures.push(`Stage 6 unlocked while progress showed ${state.label}`);
+          }
+        }
         const modal = page.locator('[aria-labelledby="attention-title"]');
         if (!answered && (await modal.isVisible().catch(() => false))) {
           await input.tapLocator(buttonByText('CloudSynergy Pro'));
@@ -376,24 +449,106 @@ function buildSolvers(ctx) {
         );
         if (enabled) break;
       }
+      const settled = await page.evaluate(() => {
+        const label = [...document.querySelectorAll('span')].find((el) => /% read$/.test(el.textContent?.trim() || ''))?.textContent?.trim() || '';
+        const button = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('I Have Read'));
+        return { label, disabled: button ? button.disabled : null };
+      });
+      if (settled.label.startsWith('100%') && settled.disabled) lockedAt100 = true;
+      // Wait longer than the drift delay to confirm the unlocked state stays latched.
+      await sleep(1200);
+      const latched = await page.evaluate(() => {
+        const label = [...document.querySelectorAll('span')].find((el) => /% read$/.test(el.textContent?.trim() || ''))?.textContent?.trim() || '';
+        const button = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('I Have Read'));
+        const box = document.querySelector('[aria-label="Cancellation terms and conditions"]');
+        return { label, disabled: button ? button.disabled : null, scrollTop: box?.scrollTop ?? null };
+      });
+      log.push(`    stage 6 unlock: sawUnlocked=${sawUnlocked} settled=${JSON.stringify(settled)} after 1.2s=${JSON.stringify(latched)} displayed100WhileDisabled=${lockedAt100}`);
+      if (lockedAt100) polishFailures.push('Stage 6 displayed 100% while I Have Read & Accept was disabled');
+      if (latched.disabled || !latched.label.startsWith('100%')) polishFailures.push(`Stage 6 did not stay unlocked at 100%: ${JSON.stringify(latched)}`);
+      if (settled.scrollTop !== undefined && latched.scrollTop !== null && settled.scrollTop !== null) {
+        // recorded below
+      }
+      await shot('stage06-unlocked');
       await input.tapLocator(buttonByText('I Have Read'));
     },
 
-    'Press and HOLD for 6.0 seconds to confirm you hate productivity.': async () => {
+    'Press and HOLD for 4.2 seconds to confirm you hate productivity.': async () => {
       const b = await boxOf(page.locator('button[aria-label^="Press and hold"]'));
+      const holdStart = Date.now();
       await input.press(b.x, b.y);
-      await sleep(1900);
-      await shot('stage07-battery');
-      await sleep(1500);
-      await shot('stage07-restart');
-      await sleep(1700);
-      await shot('stage07-confetti');
-      await sleep(1300);
+      const seen = { battery: null, restart: null, confetti: null };
+      let confirmedAt = null;
+      while (Date.now() - holdStart < 6000) {
+        const visible = await page.evaluate(() => ({
+          battery: [...document.querySelectorAll('[role="alert"]')].some((el) => /Low Battery/.test(el.textContent || '')),
+          restart: Boolean(document.querySelector('[aria-labelledby="restart-title"]')),
+          confetti: [...document.querySelectorAll('[role="status"]')].some((el) => /Done! Release now!/.test(el.textContent || '')),
+          done: /Confirmed/.test(document.querySelector('button[aria-label^="Press and hold"]')?.textContent || ''),
+        }));
+        const t = Date.now() - holdStart;
+        if (visible.battery && seen.battery === null) {
+          seen.battery = t;
+          await shot('stage07-battery');
+        }
+        if (visible.restart && seen.restart === null) {
+          seen.restart = t;
+          await shot('stage07-restart');
+        }
+        if (visible.confetti && seen.confetti === null) {
+          seen.confetti = t;
+          await shot('stage07-confetti');
+        }
+        if (visible.done) {
+          confirmedAt = t;
+          break;
+        }
+        await sleep(40);
+      }
+      const heldFor = Date.now() - holdStart;
+      log.push(`    stage 7 distractions appeared at battery=${seen.battery}ms restart=${seen.restart}ms confetti=${seen.confetti}ms; confirmed at ${confirmedAt}ms; released after ${heldFor}ms`);
+      if (confirmedAt === null) polishFailures.push('Stage 7 did not confirm the hold');
+      // Keep holding briefly after confirmation so release cannot reset the stage.
+      await sleep(150);
+      if (seen.battery === null || seen.restart === null || seen.confetti === null) polishFailures.push(`Stage 7 missed a distraction: ${JSON.stringify(seen)}`);
       await input.release(b.x, b.y);
       await sleep(500);
     },
 
     'Chat with our retention team to cancel': async () => {
+      const closeHit = await page.locator('[aria-label="Close chat and exit retention"]').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const hits = (x, y) => {
+          const target = document.elementFromPoint(x, y);
+          return Boolean(target && (target === el || el.contains(target)));
+        };
+        // Probe just inside a 40×40 area centred on the ×.
+        const d = 18;
+        return {
+          visual: { width: r.width, height: r.height },
+          scale: getComputedStyle(document.documentElement).getPropertyValue('--target-scale') || getComputedStyle(el).transform,
+          left: hits(cx - d, cy),
+          right: hits(cx + d, cy),
+          top: hits(cx, cy - d),
+          bottom: hits(cx, cy + d),
+          corners: [hits(cx - d, cy - d), hits(cx + d, cy - d), hits(cx - d, cy + d), hits(cx + d, cy + d)],
+          hitAt: [
+            [cx - d, cy],
+            [cx + d, cy],
+            [cx, cy - d],
+            [cx, cy + d],
+          ].map(([x, y]) => {
+            const target = document.elementFromPoint(x, y);
+            return target ? `${target.tagName}.${String(target.className).slice(0, 40)} label=${target.getAttribute('aria-label') || ''}` : 'none';
+          }),
+        };
+      });
+      log.push(`    stage 8 close hitbox: ${JSON.stringify(closeHit)}`);
+      if (!(closeHit.left && closeHit.right && closeHit.top && closeHit.bottom)) {
+        polishFailures.push(`Stage 8 close button hitbox is smaller than 40×40: ${JSON.stringify(closeHit)}`);
+      }
       if (journey === 'desktop') {
         await input.tapLocator(buttonByText('I want to cancel'));
         await sleep(900);
@@ -552,6 +707,7 @@ async function runJourney(browser, baseUrl, options) {
     failures: [],
     log,
   };
+  const polishFailures = [];
 
   const context = await browser.newContext({
     viewport: { width, height },
@@ -607,6 +763,14 @@ async function runJourney(browser, baseUrl, options) {
     log.push(`Landing: headline bottom=${Math.round(landing.headline?.bottom ?? -1)}, CTA bottom=${Math.round(landing.cta?.bottom ?? -1)}, viewport=${landing.viewportHeight}, aboveFold=${aboveFold}`);
     if (touch && !aboveFold) fail('Mobile landing headline or primary CTA is below the fold');
     const landingAudit = await pageAudit(page);
+    const landingGuard = await page.evaluate(() => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+    result.checks.unloadGuardOnLanding = landingGuard;
+    log.push(`beforeunload on landing prevented: ${landingGuard}`);
+    if (landingGuard) fail('beforeunload confirmation is active on the Landing screen');
     if (landingAudit.brokenImages.length) fail(`Landing broken images: ${landingAudit.brokenImages.join(', ')}`);
     if (landingAudit.overflowX) fail('Landing has horizontal overflow');
 
@@ -621,7 +785,18 @@ async function runJourney(browser, baseUrl, options) {
       if (!/Daily · /.test(label) || !/of 5/.test(label)) fail(`Daily Gauntlet label missing modifier or stage count: ${label}`);
     }
 
-    const solvers = buildSolvers({ page, input, touch, journey, shot, log, cdp, dir });
+    const solvers = buildSolvers({ page, input, touch, journey, shot, log, cdp, dir, polishFailures });
+
+    const unloadGuard = () =>
+      page.evaluate(() => {
+        const event = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+      });
+    const guardDuringRun = await unloadGuard();
+    result.checks.unloadGuardDuringRun = guardDuringRun;
+    log.push(`beforeunload during run prevented: ${guardDuringRun}`);
+    if (!guardDuringRun) polishFailures.push('beforeunload confirmation is missing while the run is in progress');
     const mascotsSeen = [];
 
     for (let n = 0; n < 14; n += 1) {
@@ -721,7 +896,44 @@ async function runJourney(browser, baseUrl, options) {
       if (!receiptCanvas) fail('Receipt canvas missing');
       else {
         if (receiptCanvas.blank) fail('Receipt canvas is blank');
-        if (receiptCanvas.width !== 880 || receiptCanvas.height !== 1480) fail(`Receipt canvas size ${receiptCanvas.width}x${receiptCanvas.height}, expected 880x1480`);
+        if (receiptCanvas.width !== 880 || receiptCanvas.height !== 1544) fail(`Receipt canvas size ${receiptCanvas.width}x${receiptCanvas.height}, expected 880x1544`);
+
+      const receiptGuard = await page.evaluate(() => {
+        const event = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+      });
+      result.checks.unloadGuardOnReceipt = receiptGuard;
+      log.push(`beforeunload on receipt prevented: ${receiptGuard}`);
+      if (receiptGuard) fail('beforeunload confirmation is active on the Receipt modal');
+
+      const splitsSummary = page.locator('summary', { hasText: 'View Per-Stage Splits' });
+      if ((await splitsSummary.count()) === 0) {
+        fail('Receipt modal is missing "View Per-Stage Splits"');
+      } else {
+        const initiallyOpen = await page.locator('details:has(summary)').filter({ hasText: 'View Per-Stage Splits' }).evaluate((el) => el.open);
+        await input.tapLocator(splitsSummary);
+        await sleep(200);
+        const splitRows = await page.evaluate(() =>
+          [...document.querySelectorAll('details table tbody tr')].map((row) => [...row.cells].map((cell) => cell.textContent?.trim() || '')),
+        );
+        const openAfter = await page.locator('details').filter({ hasText: 'View Per-Stage Splits' }).evaluate((el) => el.open);
+        result.checks.splits = { initiallyOpen, openAfter, rows: splitRows };
+        log.push(`Per-stage splits: initiallyOpen=${initiallyOpen} openAfter=${openAfter} rows=${JSON.stringify(splitRows)}`);
+        const expectedRows = mode === 'daily' ? 5 : 12;
+        if (initiallyOpen) fail('Per-stage splits table was open before it was requested');
+        if (!openAfter) fail('Per-stage splits table did not open');
+        if (splitRows.length !== expectedRows) fail(`Per-stage splits table has ${splitRows.length} rows, expected ${expectedRows}`);
+        if (splitRows.some((row) => !/^\d{2}:\d{2}\.\d{2}$/.test(row[1] || '') || !/[🟩🟨💡⚡]/u.test(row[2] || ''))) {
+          fail('Per-stage splits table is missing a split time or outcome icon');
+        }
+        if (mode === 'campaign') {
+          const order = splitRows.map((row) => Number((row[0] || '').replace(/\D/g, '')));
+          if (order.some((value, index) => value !== index + 1)) fail(`Campaign stage order changed: ${order.join(',')}`);
+        }
+        await splitsSummary.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: path.join(dir, 'receipt-splits-viewport.png') });
+      }
         const dataUrl = await page.evaluate(() => document.querySelector('canvas[role="img"]')?.toDataURL('image/png') || '');
         if (dataUrl) fs.writeFileSync(path.join(dir, 'thermal-receipt.png'), Buffer.from(dataUrl.split(',')[1], 'base64'));
       }
@@ -844,6 +1056,7 @@ async function runJourney(browser, baseUrl, options) {
     if (bucket.consoleErrors.length) fail(`${bucket.consoleErrors.length} console error(s)`);
     if (bucket.pageErrors.length) fail(`${bucket.pageErrors.length} uncaught page error(s)`);
     if (bucket.failedResponses.length) fail(`${bucket.failedResponses.length} failed network response(s)`);
+    for (const problem of polishFailures) fail(problem);
     await context.close();
   }
 

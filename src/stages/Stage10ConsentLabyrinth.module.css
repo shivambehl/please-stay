@@ -123,6 +123,7 @@
 }
 
 .here {
+  position: relative;
   border: none;
   background: none;
   padding: 2px 1px;
@@ -132,6 +133,17 @@
   text-underline-offset: 2px;
   cursor: pointer;
   transform: scale(var(--target-scale, 1));
+}
+
+.here::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc(40px / var(--target-scale, 1)));
+  height: max(100%, calc(40px / var(--target-scale, 1)));
+  transform: translate(-50%, -50%);
+  background: transparent;
 }
 
 .here:hover,

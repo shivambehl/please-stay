@@ -65,6 +65,7 @@
 }
 
 .deceptive {
+  position: relative;
   border: none;
   background: transparent;
   color: var(--text-deceptive);
@@ -131,8 +132,28 @@
 }
 
 .cancelAction {
+  position: relative;
   transform: scale(var(--target-scale, 1));
   transform-origin: center;
+}
+
+/* Shrinking the visual target under tiny_targets leaves a transparent hit area of at least 40×40px. */
+.cancelAction::after,
+.tinyTarget::after,
+.deceptive::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc(40px / var(--target-scale, 1)));
+  height: max(100%, calc(40px / var(--target-scale, 1)));
+  transform: translate(-50%, -50%);
+  background: transparent;
+}
+
+.tinyTarget {
+  position: relative;
+  transform: scale(var(--target-scale, 1));
 }
 
 .notice {

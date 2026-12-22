@@ -36,6 +36,8 @@ export interface RunTelemetry {
   dailyModifier: DailyModifier | null;
   elapsedMs: number;
   stageSplitsMs: number[];
+  /** Stage id for each split, in the order the stages were played. */
+  stageIds?: number[];
   stageOutcomes: StageOutcome[];
   accidentalUpgrades: number;
   guiltPopupsDismissed: number;

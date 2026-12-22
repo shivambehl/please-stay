@@ -26,6 +26,9 @@ export default function Stage05PhoneSlider({ onComplete, onTrapTriggered, onMasc
   const [message, setMessage] = useState<string | null>(null);
   const completed = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const sliderAttempts = useRef(0);
+  const gestureChanged = useRef(false);
+  const hintGiven = useRef(false);
 
   const sliderText = pad(sliderValue);
   const matches = keypad ? typed === target : sliderText === target;
@@ -50,6 +53,20 @@ export default function Stage05PhoneSlider({ onComplete, onTrapTriggered, onMasc
         : `Close, but ${sliderText} is not ${target}. Precision matters for your security.`,
     );
     onMascotSpeak('Security first! Nudge the slider just a tiny bit more.');
+  };
+
+  const finishSliderAttempt = () => {
+    if (!gestureChanged.current || keypad || completed.current) {
+      gestureChanged.current = false;
+      return;
+    }
+    gestureChanged.current = false;
+    if (sliderText === target) return;
+    sliderAttempts.current += 1;
+    if (sliderAttempts.current >= 2 && !hintGiven.current) {
+      hintGiven.current = true;
+      onMascotSpeak('Okay, okay… the slider is being difficult. There is an accessibility link in the footer. It says “keypad”. You did not hear that from me.');
+    }
   };
 
   const enableKeypad = () => {
@@ -123,9 +140,24 @@ export default function Stage05PhoneSlider({ onComplete, onTrapTriggered, onMasc
               value={sliderValue}
               aria-label="Mobile number slider"
               aria-valuetext={sliderText}
+              onPointerDown={() => {
+                gestureChanged.current = false;
+              }}
+              onPointerUp={() => {
+                finishSliderAttempt();
+              }}
+              onPointerCancel={() => {
+                finishSliderAttempt();
+              }}
+              onKeyUp={(event) => {
+                if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) {
+                  finishSliderAttempt();
+                }
+              }}
               onChange={(event) => {
                 setSliderValue(Number(event.target.value));
                 setMessage(null);
+                gestureChanged.current = true;
               }}
             />
             <div className={`${s.rangeLabels} tabular`}>

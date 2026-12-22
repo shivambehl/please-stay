@@ -153,6 +153,81 @@
   color: var(--text-primary);
 }
 
+.splits {
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.splitsSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  list-style: none;
+}
+
+.splitsSummary::-webkit-details-marker {
+  display: none;
+}
+
+.splitsSummary:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.splitsChevron {
+  transition: transform 180ms var(--ease);
+  color: var(--text-secondary);
+}
+
+.splits[open] .splitsChevron {
+  transform: rotate(180deg);
+}
+
+.splitsTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.splitsTable th,
+.splitsTable td {
+  padding: 7px 14px;
+  text-align: left;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.splitsTable th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.splitsTable td:last-child,
+.splitsTable th:last-child {
+  text-align: right;
+}
+
+.splitTime {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.outcomeLabel {
+  margin-left: 6px;
+  color: var(--text-secondary);
+}
+
 .actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

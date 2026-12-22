@@ -3,7 +3,7 @@ import type { RunTelemetry } from './types';
 import { calculateRank, formatMetres, formatRupees, formatTime, getPlanTier } from './telemetry';
 
 export const RECEIPT_WIDTH = 440;
-export const RECEIPT_HEIGHT = 740;
+export const RECEIPT_HEIGHT = 772;
 export const RECEIPT_DPR = 2;
 
 const MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace";
@@ -129,6 +129,33 @@ export function formatReceiptDate(date: Date): string {
   return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
 }
 
+/** Stage number as played, using the run's stage ids so Daily Gauntlet splits name the actual stage. */
+export function stageNumberForSplit(telemetry: RunTelemetry, index: number): number {
+  return telemetry.stageIds?.[index] ?? index + 1;
+}
+
+/** Formats milliseconds as MM:SS.c, with one decimal place. */
+export function formatSinkTime(ms: number): string {
+  const safe = Math.max(0, ms);
+  const tenths = Math.floor((safe % 1000) / 100);
+  const totalSeconds = Math.floor(safe / 1000);
+  const seconds = totalSeconds % 60;
+  const minutes = Math.floor(totalSeconds / 60);
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${tenths}`;
+}
+
+/** Returns `Stage XX (MM:SS.c)` for the slowest split, or null when there are no splits. */
+export function biggestTimeSink(telemetry: RunTelemetry): string | null {
+  const splits = telemetry.stageSplitsMs;
+  if (splits.length === 0) return null;
+  let index = 0;
+  for (let i = 1; i < splits.length; i += 1) {
+    if ((splits[i] ?? 0) > (splits[index] ?? 0)) index = i;
+  }
+  const stage = String(stageNumberForSplit(telemetry, index)).padStart(2, '0');
+  return `Stage ${stage} (${formatSinkTime(splits[index] ?? 0)})`;
+}
+
 /** Draws the thermal receipt onto a canvas sized at 2× device pixels. */
 export async function renderReceipt(
   canvas: HTMLCanvasElement,
@@ -174,7 +201,7 @@ export async function renderReceipt(
   // Cancelled stamp sits underneath the printed text so every telemetry value stays readable.
   ctx.save();
   ctx.globalAlpha = 0.16;
-  ctx.translate(cx, 455);
+  ctx.translate(cx, 487);
   ctx.rotate((-16 * Math.PI) / 180);
   if (stamp) {
     ctx.drawImage(stamp, -150, -61, 300, 123);
@@ -264,15 +291,17 @@ export async function renderReceipt(
     ['CURSOR DISTANCE', formatMetres(telemetry.mouseDistanceMetres)],
     ['HINT PENALTIES', `+${(telemetry.hintPenaltyMs / 1000).toFixed(1)}s`],
   ];
+  const sink = biggestTimeSink(telemetry);
+  if (sink) rows.push(['BIGGEST TIME SINK', sink]);
   rows.forEach(([label, value], index) => dottedRow(ctx, label, value, 390 + index * 28));
 
-  dashedLine(ctx, 530);
+  dashedLine(ctx, 562);
 
   // Splits
   ctx.textAlign = 'center';
   ctx.fillStyle = FADED;
   ctx.font = `700 11px ${MONO}`;
-  ctx.fillText('STAGE SPLITS', cx, 552);
+  ctx.fillText('STAGE SPLITS', cx, 584);
   ctx.font = `400 10.5px ${MONO}`;
   ctx.fillStyle = '#4b5563';
   const splits = telemetry.stageSplitsMs;
@@ -282,12 +311,12 @@ export async function renderReceipt(
     const row = Math.floor(i / perRow);
     const colWidth = (RECEIPT_WIDTH - 72) / perRow;
     const x = 36 + col * colWidth + colWidth / 2;
-    const y = 572 + row * 17;
+    const y = 604 + row * 17;
     ctx.fillText(`${String(i + 1).padStart(2, '0')} ${formatTime(splits[i] ?? 0)}`, x, y);
   }
 
   const splitRows = Math.ceil(splits.length / perRow);
-  const barcodeY = Math.min(572 + splitRows * 17 + 8, 632);
+  const barcodeY = Math.min(604 + splitRows * 17 + 8, 664);
   drawBarcode(ctx, `${telemetry.finalScoreMs}-${telemetry.date}-${telemetry.mode}-${telemetry.accidentalUpgrades}`, 70, barcodeY, RECEIPT_WIDTH - 140, 34);
   ctx.textAlign = 'center';
   ctx.font = `400 11px ${MONO}`;
