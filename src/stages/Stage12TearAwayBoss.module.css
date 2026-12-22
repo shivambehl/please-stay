@@ -93,8 +93,9 @@
 .certDetails {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px 24px;
-  margin: 6px 40px 0;
+  /* Keep detail text clear of the scissors on the centre line and of Synergy Sam on the right. */
+  gap: 10px 84px;
+  margin: 6px 92px 0 36px;
 }
 
 .certDetails div {
@@ -182,9 +183,9 @@
 
 .sam {
   position: absolute;
-  right: -6px;
-  width: 92px;
-  height: 92px;
+  right: 0;
+  width: 68px;
+  height: 68px;
   z-index: 4;
   pointer-events: none;
   transition: top 300ms var(--ease), transform 200ms var(--ease), opacity 300ms var(--ease);
@@ -192,7 +193,7 @@
 }
 
 .samNudge {
-  transform: translateX(-18px) rotate(-8deg);
+  transform: translateX(-4px) rotate(-8deg);
 }
 
 .samGone {
@@ -299,16 +300,16 @@
 
   .certDetails {
     grid-template-columns: 1fr 1fr;
-    margin: 0 10px;
-    gap: 6px 12px;
+    margin: 0 58px 0 10px;
+    gap: 6px 60px;
   }
 
   .certDetails > div:nth-child(odd) {
-    padding-right: 14px;
+    padding-right: 4px;
   }
 
   .certDetails > div:nth-child(even) {
-    padding-left: 14px;
+    padding-left: 4px;
   }
 
   .certDetails dd {
@@ -325,9 +326,9 @@
   }
 
   .sam {
-    width: 70px;
-    height: 70px;
-    right: -4px;
+    width: 52px;
+    height: 52px;
+    right: 2px;
   }
 
   .stamp {

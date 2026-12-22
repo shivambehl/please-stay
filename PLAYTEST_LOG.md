@@ -81,3 +81,63 @@ Visual recheck:
 - The Stage 11 tile selector `button[aria-pressed]` matched the mute button, which also has `aria-pressed`. The taps landed on the sound control, so CAPTCHA tile selection was not exercised. The stage still completed through “Skip / None of these”. This is a playtest selector issue to correct in the next iteration.
 - Mobile Stage 11 full-page capture shows the sticky header twice. This needs a viewport check to see whether it is a stitching artifact.
 - Remaining P2: the Stage 12 scissors handle crosses certificate details while tearing.
+
+---
+
+## Iteration 2
+
+### Matrix
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Desktop campaign, 1440×900 | Pass | All 12 stages completed. 2 accidental upgrades, plan reached Enterprise Ultra AI+ ₹19,999/mo, secret skip recorded as ⚡. Final time 00:38.63, rank S. Receipt downloaded and share text copied. |
+| Mobile touch campaign, 375×812 | Pass | All 12 stages completed with touch input. Landing headline bottom y=170 and primary CTA bottom y=470, within the 812px viewport. Final time 00:42.79, rank S. |
+| Daily Gauntlet, 1440×900 | Pass | Label “Stage 1 of 5 · Daily · Tiny Cancel Buttons”. All 5 stages completed. Final time 00:14.89, rank S+. Personal best stored at `please-stay:pb:daily:2026-12-22`. |
+| State reset | Pass | **Speedrun Again** remained in the same document. Timer read `00:00.04` as the new run started, plan returned to `Pro ₹999/mo`, stress returned to `0.000`, mascot returned to `sam-01`, receipt closed, and the stage returned to Stage 1 of 12. |
+| Network / console / canvas | Pass | 0 console errors, 0 page errors, 0 failed requests, no broken images, no horizontal overflow. Receipt canvas was 880×1480 with non-uniform pixels. |
+| Share text | Pass | Desktop, mobile, and daily clipboard text matched the displayed text. Each had 5 lines and no `undefined`, `NaN`, or stage spoilers. |
+| Stage 11 CAPTCHA selection | Pass | The tile selector now targets buttons that contain an image. Desktop and mobile taps landed on the first CAPTCHA image, one tile stayed selected after the failed verification, and the mute control stayed at “Mute sound”. After deselecting the tile, “Skip / None of these” completed the stage. |
+
+The first run of this iteration stopped the desktop journey at Stage 11 because the newly added viewport screenshot used an undefined `mode` variable in the playtest script. After that screenshot path used the journey output directory, the rerun passed all three journeys.
+
+### P0 (Blockers)
+
+- None in the game. All stages completed within the 25-second limit, with no crashes, console errors, or failed network requests.
+
+### P1 (UX / Visual / Mobile)
+
+- Stage 1 on desktop, after the buttons swap: **Keep My Happiness (Recommended)** moves to the lower slot at `top: 96px`. The two-line button extends past the 150px button area, and `overflow: hidden` cuts off the bottom of the button, including part of “(Recommended)”.
+- Stage 9: the shredded paper strips in `shredder.svg` extend below the 240×120 viewBox. Strips that start at y=90 with heights of 34 and 42 end at y=124 and y=132, so their lower ends are cut flat at the canvas and in the SVG.
+- Stage 12: during the tear, the scissors handle covers “Enabled” and “HAPPINESS” on the right side of the certificate. Synergy Sam, who moves down the right side and nudges left, also covers the right-hand certificate details on desktop and mobile.
+
+### P2 (Polish)
+
+- Mobile top bar truncates the page title to “CloudSynergy Pro — Accou…”.
+- Stage 7 distraction popups cover the hold timer while the player holds the button. This is part of the hold distraction.
+- Mobile full-page screenshots of Stage 10 after the cascade and of Stage 11 show the sticky top bar lower in the page, with a blank band under the mobile plan strip. The viewport screenshot of Stage 11 shows the header once, in its normal position. The page has two `header` elements: the top bar and the card header. The shifted header matches full-page capture of a sticky element while the page is scrolled.
+- The torn Stage 12 certificate has its title split across the two halves, which follows from tearing the certificate.
+
+### Targeted fixes
+
+1. `src/stages/Stage01ButtonSwap.module.css`: give the button area enough height for the swapped lower position of the two-line keep button.
+2. `src/assets/stages/shredder.svg`: shorten the shredded paper strips so every strip ends inside the 120px viewBox, keeping the required 240×120 dimensions.
+3. `src/stages/Stage12TearAwayBoss.module.css`: keep the certificate detail text clear of the central scissors path, and keep Synergy Sam near the right edge so he does not cover the detail text. Keep the tear mechanics and nudging behavior.
+4. `scripts/playtest.mjs`: select Stage 11 CAPTCHA tiles by `button[aria-pressed]:has(img)` so the mute button is excluded, and save the viewport capture in the journey directory.
+
+### Verification after fixes
+
+- `npm run typecheck`: exit 0.
+- `npm test`: 4 files, 49 tests passed.
+- `npm run build`: exit 0.
+- Playwright suite, saved in `playtest-artifacts/iter-2-after/`: exit 0. Desktop campaign, mobile touch campaign, and Daily Gauntlet all passed.
+- State reset after **Speedrun Again**: same document, timer `00:00.06`, plan `Pro ₹999/mo`, stress `0.000`, mascot `sam-01`, Stage 1 of 12.
+- Console errors, page errors, failed requests: 0 in all three journeys.
+- Share text copied in all three journeys, with no formatting problems.
+- Stage 11 CAPTCHA: tile tap selected a tile on desktop and mobile, and the mute label remained “Mute sound”.
+
+Visual recheck:
+
+- Desktop Stage 1 after the swap: **Keep My Happiness (Recommended)** is fully visible inside the button area, with space below it.
+- Stage 9 on desktop and mobile: the shredded paper strips end in rounded tips inside the canvas.
+- Desktop Stage 12 mid-tear: the scissors and Synergy Sam sit clear of “Enabled”, “HAPPINESS”, and “Guaranteed*”.
+- Mobile Stage 12: the narrowed detail columns wrap awkwardly. “AUTO-RENEW” breaks into “AUTO-” and “RENEW”, “Valued Customer” and “₹999 / month” wrap onto two lines, and the scissors still covers the start of “Enabled”, leaving “bled” visible. This layout regression is carried into iteration 3.

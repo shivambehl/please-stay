@@ -28,7 +28,7 @@
 
 .buttonArea {
   position: relative;
-  height: 150px;
+  height: 184px;
   border-radius: 14px;
   background:
     radial-gradient(circle at 20% 20%, rgba(79, 70, 229, 0.04), transparent 50%),
@@ -105,6 +105,6 @@
   }
 
   .buttonArea {
-    height: 156px;
+    height: 190px;
   }
 }

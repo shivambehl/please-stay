@@ -225,7 +225,7 @@ async function dismissOfferIfPresent(page, input, log) {
 /* ------------------------------------------------------------------ */
 
 function buildSolvers(ctx) {
-  const { page, input, touch, journey, shot, log, cdp } = ctx;
+  const { page, input, touch, journey, shot, log, cdp, dir } = ctx;
   const buttonByText = (text) => page.locator('button', { hasText: text }).first();
 
   return {
@@ -459,13 +459,19 @@ function buildSolvers(ctx) {
         await sleep(300);
         await shot('stage11-upgrade-trap');
       }
-      const tile = page.locator('button[aria-pressed]').first();
+      // The mute toggle also has aria-pressed, so restrict the selector to CAPTCHA tiles that contain an image.
+      const tile = page.locator('button[aria-pressed]:has(img)').first();
       const selected = await input.tapLocator(tile);
       log.push(`    tile tap hit ${selected.hit} at ${Math.round(selected.x)},${Math.round(selected.y)}`);
       await sleep(100);
       await input.tapLocator(buttonByText('Verify'));
       await sleep(200);
       await shot('stage11-failed');
+      await page.screenshot({ path: path.join(dir, 'stage11-failed-viewport.png') });
+      const selectedCount = await page.locator('button[aria-pressed="true"]:has(img)').count();
+      log.push(`    captcha tiles selected after failed verification: ${selectedCount}`);
+      const stickyCount = await page.locator('header').count();
+      log.push(`    header elements in DOM: ${stickyCount}`);
       const deselect = await input.tapLocator(tile);
       log.push(`    tile deselect hit ${deselect.hit} at ${Math.round(deselect.x)},${Math.round(deselect.y)}; mute=${await page.evaluate(() => document.querySelector('button[aria-label*="sound"]')?.getAttribute('aria-label'))}`);
       await sleep(100);
@@ -615,7 +621,7 @@ async function runJourney(browser, baseUrl, options) {
       if (!/Daily · /.test(label) || !/of 5/.test(label)) fail(`Daily Gauntlet label missing modifier or stage count: ${label}`);
     }
 
-    const solvers = buildSolvers({ page, input, touch, journey, shot, log, cdp });
+    const solvers = buildSolvers({ page, input, touch, journey, shot, log, cdp, dir });
     const mascotsSeen = [];
 
     for (let n = 0; n < 14; n += 1) {
@@ -699,6 +705,16 @@ async function runJourney(browser, baseUrl, options) {
       await sleep(1400);
       bucket.currentStage = 'receipt';
       await shot('receipt-modal');
+      await page.screenshot({ path: path.join(dir, 'receipt-modal-viewport.png') });
+      await page.locator('button', { hasText: 'Speedrun Again' }).first().scrollIntoViewIfNeeded();
+      await page.screenshot({ path: path.join(dir, 'receipt-actions-viewport.png') });
+      await page.evaluate(() => {
+        document.querySelector('[role="dialog"][aria-labelledby="receipt-title"]')?.scrollTo({ top: 0 });
+        document.querySelectorAll('*').forEach((el) => {
+          if (el.scrollTop > 0 && el.closest('[role="dialog"]')) el.scrollTop = 0;
+        });
+        window.scrollTo(0, 0);
+      });
       const receiptAudit = await pageAudit(page);
       const receiptCanvas = receiptAudit.canvases.find((canvas) => /receipt/i.test(canvas.label));
       result.checks.receiptCanvas = receiptCanvas ?? null;

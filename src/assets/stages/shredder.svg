@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120" role="img" aria-label="Office paper shredder">
   <title>Office paper shredder</title>
   <rect x="78" y="90" width="7" height="26" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-  <rect x="90" y="90" width="7" height="34" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-  <rect x="102" y="90" width="7" height="42" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-  <rect x="114" y="90" width="7" height="26" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-  <rect x="126" y="90" width="7" height="34" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-  <rect x="138" y="90" width="7" height="42" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-  <rect x="150" y="90" width="7" height="26" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
-  <rect x="162" y="90" width="7" height="34" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="90" y="90" width="7" height="24" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="102" y="90" width="7" height="28" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="114" y="90" width="7" height="20" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="126" y="90" width="7" height="24" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="138" y="90" width="7" height="28" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="150" y="90" width="7" height="20" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="162" y="90" width="7" height="24" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
   <rect x="28" y="26" width="184" height="72" rx="14" fill="#334155" stroke="#0F172A" stroke-width="3.5" stroke-linejoin="round"/>
   <path d="M40 30h160a8 8 0 0 1 8 8v6H32v-6a8 8 0 0 1 8-8z" fill="#475569"/>
   <rect x="62" y="18" width="116" height="10" rx="5" fill="#0F172A"/>
