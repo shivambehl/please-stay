@@ -102,7 +102,7 @@ export default function ReceiptModal({ telemetry, newBest, onReplay, onDaily, on
             ref={canvasRef}
             className={styles.receipt}
             width={880}
-            height={1544}
+            height={1592}
             role="img"
             aria-label={`Cancellation receipt. Final time ${formatTime(telemetry.finalScoreMs)}, rank ${rank.label}.`}
           />

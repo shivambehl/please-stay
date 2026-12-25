@@ -102,7 +102,13 @@ export default function LandingScreen({ muted, onToggleMute, onStart }: LandingS
       </main>
 
       <footer className={styles.footer}>
-        Please Stay is a parody. CloudSynergy Pro is fictional. No real subscriptions were harmed.
+        <p>Please Stay is a parody. CloudSynergy Pro is fictional. No real subscriptions were harmed.</p>
+        <p className={styles.credit}>
+          Built by{' '}
+          <a href="https://x.com/shivambehl_" target="_blank" rel="noopener noreferrer">
+            @shivambehl_
+          </a>
+        </p>
       </footer>
     </div>
   );

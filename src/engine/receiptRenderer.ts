@@ -3,7 +3,7 @@ import type { RunTelemetry } from './types';
 import { calculateRank, formatMetres, formatRupees, formatTime, getPlanTier } from './telemetry';
 
 export const RECEIPT_WIDTH = 440;
-export const RECEIPT_HEIGHT = 772;
+export const RECEIPT_HEIGHT = 796;
 export const RECEIPT_DPR = 2;
 
 const MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace";
@@ -329,7 +329,11 @@ export async function renderReceipt(
 
   ctx.font = `800 18px ${MONO}`;
   ctx.fillStyle = INK;
-  ctx.fillText('PLEASE COME BACK :(', cx, RECEIPT_HEIGHT - 30);
+  ctx.fillText('PLEASE COME BACK :(', cx, RECEIPT_HEIGHT - 52);
+
+  ctx.font = `500 11px ${MONO}`;
+  ctx.fillStyle = FADED;
+  ctx.fillText('Built by @shivambehl_', cx, RECEIPT_HEIGHT - 30);
 
 }
 

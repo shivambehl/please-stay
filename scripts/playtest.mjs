@@ -14,13 +14,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const ITERATION = process.argv[2] || '1';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(ROOT, 'playtest-artifacts', `iter-${ITERATION}`);
 const STAGE_TIMEOUT_MS = 25_000;
-
-fs.rmSync(OUT, { recursive: true, force: true });
-fs.mkdirSync(OUT, { recursive: true });
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -685,9 +680,13 @@ const SPOILER_WORDS = [
   'Skip / None',
 ];
 
+function playtestOutDir() {
+  return globalThis.__PLAYTEST_OUT ?? path.join(ROOT, 'playtest-artifacts', 'iter-1');
+}
+
 async function runJourney(browser, baseUrl, options) {
   const { name, journey, width, height, touch, mode } = options;
-  const dir = path.join(OUT, name);
+  const dir = path.join(playtestOutDir(), name);
   fs.mkdirSync(dir, { recursive: true });
   const log = [];
   const bucket = {
@@ -896,7 +895,7 @@ async function runJourney(browser, baseUrl, options) {
       if (!receiptCanvas) fail('Receipt canvas missing');
       else {
         if (receiptCanvas.blank) fail('Receipt canvas is blank');
-        if (receiptCanvas.width !== 880 || receiptCanvas.height !== 1544) fail(`Receipt canvas size ${receiptCanvas.width}x${receiptCanvas.height}, expected 880x1544`);
+        if (receiptCanvas.width !== 880 || receiptCanvas.height !== 1592) fail(`Receipt canvas size ${receiptCanvas.width}x${receiptCanvas.height}, expected 880x1592`);
 
       const receiptGuard = await page.evaluate(() => {
         const event = new Event('beforeunload', { cancelable: true });
@@ -1070,6 +1069,13 @@ function buttonByTextSafe(page, text) {
 }
 
 async function main() {
+  const iteration = process.argv[2] || '1';
+  const out = path.join(ROOT, 'playtest-artifacts', `iter-${iteration}`);
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true });
+  globalThis.__PLAYTEST_OUT = out;
+  globalThis.__PLAYTEST_ITERATION = iteration;
+
   const port = await freePort();
   const baseUrl = `http://127.0.0.1:${port}/`;
   const preview = startPreview(port);
@@ -1110,7 +1116,7 @@ async function main() {
   }
 
   const summary = {
-    iteration: ITERATION,
+    iteration,
     journeys: results.map((r) => ({
       name: r.name,
       passed: r.passed,
@@ -1123,7 +1129,7 @@ async function main() {
       failedResponses: r.diagnostics.failedResponses.length,
     })),
   };
-  fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify(summary, null, 2));
+  fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(summary, null, 2));
 
   for (const r of results) {
     console.log(`\n===== ${r.name} (${r.viewport}, ${r.mode}) =====`);
@@ -1139,7 +1145,30 @@ async function main() {
   process.exitCode = ok ? 0 : 1;
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+const isPlaytestCli =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+export {
+  ROOT,
+  STAGE_TIMEOUT_MS,
+  sleep,
+  freePort,
+  waitForServer,
+  startPreview,
+  makeInput,
+  boxOf,
+  heading,
+  stageLabel,
+  receiptOpen,
+  dismissOfferIfPresent,
+  buildSolvers,
+  runJourney,
+  buttonByTextSafe,
+};
+
+if (isPlaytestCli) {
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
