@@ -65,6 +65,7 @@
   border: 1px solid var(--border-subtle);
   font-weight: 800;
   color: var(--brand-primary);
+  vertical-align: middle;
 }
 
 .hash {
@@ -152,4 +153,59 @@
 
 .proceed {
   animation: fade-in 260ms var(--ease);
+}
+
+.editHint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.updateBtn {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--brand-primary);
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.updateBtn:hover {
+  background: #e0e7ff;
+}
+
+@media (max-width: 520px) {
+  .queueText {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .badgeWrap {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    min-height: 44px;
+    margin: 2px 0;
+  }
+
+  .queueInput {
+    font-size: 20px;
+    min-width: 3ch;
+    min-height: 28px;
+  }
+
+  .updateBtn {
+    width: 100%;
+    align-self: stretch;
+  }
+
+  .proceed {
+    width: 100%;
+    min-height: 48px;
+  }
 }

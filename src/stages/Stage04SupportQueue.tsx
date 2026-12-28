@@ -15,7 +15,13 @@ export default function Stage04SupportQueue({ onComplete, onTrapTriggered, onMas
   const [atFront, setAtFront] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const proceedRef = useRef<HTMLButtonElement>(null);
   const completed = useRef(false);
+
+  useEffect(() => {
+    if (!atFront) return;
+    proceedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [atFront]);
 
   useEffect(() => {
     if (atFront) return;
@@ -33,8 +39,8 @@ export default function Stage04SupportQueue({ onComplete, onTrapTriggered, onMas
   const hours = Math.floor(waitMinutes / 60);
   const minutes = waitMinutes % 60;
 
-  const jump = () => {
-    const digits = draft.replace(/[^0-9]/g, '');
+  const jump = (raw = draft) => {
+    const digits = raw.replace(/[^0-9]/g, '');
     if (digits === '1' || digits === '0') {
       setAtFront(true);
       setPosition(1);
@@ -44,12 +50,23 @@ export default function Stage04SupportQueue({ onComplete, onTrapTriggered, onMas
       inputRef.current?.blur();
       sound.play('stage');
       onMascotSpeak('Wait, you are number 1?! That… that cannot be right. Fine. Proceed.');
-      return;
+      return true;
     }
     sound.play('buzzer');
     setError('Queue positions are assigned by our system. Your place in line has been preserved.');
     setDraft(position.toLocaleString('en-US'));
     onMascotSpeak('Nice try! Everyone waits their turn. It builds character.');
+    return false;
+  };
+
+  const commitDraftOnLeave = () => {
+    if (atFront) return;
+    const digits = draft.replace(/[^0-9]/g, '');
+    if (digits === '1' || digits === '0') {
+      jump(draft);
+      return;
+    }
+    setDraft(position.toLocaleString('en-US'));
   };
 
   const onSubmit = (event: FormEvent) => {
@@ -105,14 +122,18 @@ export default function Stage04SupportQueue({ onComplete, onTrapTriggered, onMas
               className={`${s.queueInput} tabular`}
               value={draft}
               inputMode="numeric"
+              enterKeyHint="go"
+              autoComplete="off"
               aria-label="Your position in the queue"
+              aria-describedby={editing && !atFront ? 'queue-edit-hint' : undefined}
               onFocus={(event) => {
                 setEditing(true);
+                setDraft(String(position));
                 event.currentTarget.select();
               }}
               onBlur={() => {
                 setEditing(false);
-                if (!atFront) setDraft(position.toLocaleString('en-US'));
+                commitDraftOnLeave();
               }}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={onKeyDown}
@@ -134,6 +155,16 @@ export default function Stage04SupportQueue({ onComplete, onTrapTriggered, onMas
         <div className={s.progressTrack} aria-hidden="true">
           <div className={s.progressFill} style={{ width: atFront ? '100%' : `${Math.max(2, 100 - (position / START_POSITION) * 98)}%` }} />
         </div>
+        {editing && !atFront && (
+          <p className={s.editHint} id="queue-edit-hint">
+            Type <strong>1</strong>, then tap <strong>Update place</strong> or Done on your keyboard.
+          </p>
+        )}
+        {editing && !atFront && (
+          <button type="submit" className={s.updateBtn}>
+            Update place in line
+          </button>
+        )}
         {error && (
           <p className={`${styles.notice} ${styles.noticeError}`} role="alert">
             {error}
@@ -155,7 +186,12 @@ export default function Stage04SupportQueue({ onComplete, onTrapTriggered, onMas
         </button>
         <span className={styles.spacer} />
         {atFront && (
-          <button type="button" className={`${styles.primary} ${styles.cancelAction} ${s.proceed}`} onClick={proceed}>
+          <button
+            ref={proceedRef}
+            type="button"
+            className={`${styles.primary} ${styles.cancelAction} ${s.proceed}`}
+            onClick={proceed}
+          >
             Proceed to Cancellation
           </button>
         )}
