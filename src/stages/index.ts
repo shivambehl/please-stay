@@ -42,7 +42,7 @@ export const STAGES: readonly StageMeta[] = [
     key: 'support-queue',
     title: 'The Fake Support Queue',
     goal: 'Cancel Subscription',
-    hint: 'Click the #4,812 queue number, replace it with 1, and press Enter.',
+    hint: 'Click the 4-digit queue number, replace it with 1, and press Enter.',
     component: Stage04SupportQueue,
   },
   {

@@ -1,16 +1,20 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Headphones, Zap } from 'lucide-react';
 import type { StageProps } from '../engine/types';
 import { sound } from '../engine/sound';
 import styles from './stages.module.css';
 import s from './Stage04SupportQueue.module.css';
 
-const START_POSITION = 4812;
 const TICK_MS = 8000;
+/** Inclusive 1000–9999 so the badge always shows four digits. */
+function randomQueuePosition() {
+  return 1000 + Math.floor(Math.random() * 9000);
+}
 
 export default function Stage04SupportQueue({ onComplete, onTrapTriggered, onMascotSpeak }: StageProps) {
-  const [position, setPosition] = useState(START_POSITION);
-  const [draft, setDraft] = useState(START_POSITION.toLocaleString('en-US'));
+  const initialPosition = useMemo(() => randomQueuePosition(), []);
+  const [position, setPosition] = useState(initialPosition);
+  const [draft, setDraft] = useState(() => initialPosition.toLocaleString('en-US'));
   const [editing, setEditing] = useState(false);
   const [atFront, setAtFront] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +39,7 @@ export default function Stage04SupportQueue({ onComplete, onTrapTriggered, onMas
     return () => window.clearInterval(id);
   }, [atFront, editing]);
 
-  const waitMinutes = Math.round((position / START_POSITION) * (6 * 60 + 42));
+  const waitMinutes = Math.round((position / initialPosition) * (6 * 60 + 42));
   const hours = Math.floor(waitMinutes / 60);
   const minutes = waitMinutes % 60;
 
@@ -152,7 +156,7 @@ export default function Stage04SupportQueue({ onComplete, onTrapTriggered, onMas
           )}
         </p>
         <div className={s.progressTrack} aria-hidden="true">
-          <div className={s.progressFill} style={{ width: atFront ? '100%' : `${Math.max(2, 100 - (position / START_POSITION) * 98)}%` }} />
+          <div className={s.progressFill} style={{ width: atFront ? '100%' : `${Math.max(2, 100 - (position / initialPosition) * 98)}%` }} />
         </div>
         {error && (
           <p className={`${styles.notice} ${styles.noticeError}`} role="alert">
