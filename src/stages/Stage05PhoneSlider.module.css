@@ -30,6 +30,7 @@
 }
 
 .form {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -80,6 +81,30 @@
   animation: fade-in 220ms var(--ease);
 }
 
+.keypadPreload {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.inputPreload {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .inputLabel {
   display: inline-flex;
   align-items: center;
@@ -91,7 +116,9 @@
 
 .input {
   width: 100%;
+  min-height: 48px;
   padding: 12px 14px;
+  touch-action: manipulation;
   border-radius: 10px;
   border: 1px solid #cbd5e1;
   font-family: var(--font-mono);
@@ -175,5 +202,10 @@
   .readout,
   .input {
     font-size: 20px;
+  }
+
+  .input {
+    min-height: 52px;
+    font-size: 22px;
   }
 }

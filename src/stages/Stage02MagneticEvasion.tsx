@@ -60,7 +60,7 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
     let dpr = 1;
     let pinnedUntil = 0;
     let pinCooldownUntil = 0;
-    const PIN_MS = 1200;
+    const pinMsFor = () => (pointer.type === 'touch' ? 1500 : 1200);
     const PIN_SPEED = 45;
     const EDGE_MARGIN = 10;
 
@@ -82,10 +82,11 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
     const buttonRect = (): Rect => ({ x: button.x, y: button.y, w: btnW, h: btnH });
 
     const isCornered = () => {
-      const nearLeft = button.x <= 4;
-      const nearRight = button.x + btnW >= LOGICAL_W - 4;
-      const nearTop = button.y <= 4;
-      const nearBottom = button.y + btnH >= LOGICAL_H - 4;
+      const slack = pointer.type === 'touch' ? 12 : 6;
+      const nearLeft = button.x <= slack;
+      const nearRight = button.x + btnW >= LOGICAL_W - slack;
+      const nearTop = button.y <= slack;
+      const nearBottom = button.y + btnH >= LOGICAL_H - slack;
       return (nearLeft || nearRight) && (nearTop || nearBottom);
     };
 
@@ -149,9 +150,9 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
       const speed = Math.hypot(button.vx, button.vy);
       const cornered = isCornered();
       const pinned = isPinned();
-      const basePadding = event.pointerType === 'touch' ? 28 : 6;
-      // While the button is pinned, the click area grows by 14px on every side.
-      const padding = pinned ? basePadding + 14 : cornered || speed < 40 ? basePadding : 0;
+      const basePadding = event.pointerType === 'touch' ? 34 : 8;
+      // While the button is pinned, the click area grows on every side.
+      const padding = pinned ? basePadding + 16 : cornered || speed < 48 ? basePadding : 0;
       const rect = buttonRect();
       if (inside(rect, p.x, p.y, padding) && (pinned || cornered || speed < 60)) {
         complete();
@@ -240,11 +241,12 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
           dy = cy - pointer.y;
           dist = Math.max(Math.hypot(dx, dy), 1);
         }
-        const influence = 190;
+        const touchBoost = pointer.type === 'touch' ? 1.22 : 1;
+        const influence = pointer.type === 'touch' ? 220 : 190;
         if (dist < influence) {
           // Inverse-square repulsion F = k / d², softened near zero.
-          const k = 2_600_000 * forceMultiplier;
-          const force = Math.min(k / (dist * dist + 400), 5200 * forceMultiplier);
+          const k = 2_600_000 * forceMultiplier * touchBoost;
+          const force = Math.min(k / (dist * dist + 400), 5200 * forceMultiplier * touchBoost);
           const ux = dist < 1 ? 1 : dx / dist;
           const uy = dist < 1 ? 0 : dy / dist;
           // Spring-like acceleration away from the pointer.
@@ -257,6 +259,13 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
       const damping = Math.pow(0.02, dt);
       button.vx *= damping;
       button.vy *= damping;
+      const maxSpeed = pointer.type === 'touch' ? 380 : 520;
+      const speed = Math.hypot(button.vx, button.vy);
+      if (speed > maxSpeed) {
+        const scale = maxSpeed / speed;
+        button.vx *= scale;
+        button.vy *= scale;
+      }
 
       button.x += button.vx * dt;
       button.y += button.vy * dt;
@@ -303,8 +312,15 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
         }
       }
 
-      if (!completed && !pinnedNow && now >= pinCooldownUntil && isNearWall() && Math.hypot(button.vx, button.vy) < PIN_SPEED) {
-        pinnedUntil = now + PIN_MS;
+      const pinSpeedLimit = pointer.type === 'touch' ? PIN_SPEED + 18 : PIN_SPEED;
+      if (
+        !completed &&
+        !pinnedNow &&
+        now >= pinCooldownUntil &&
+        (isNearWall() || isCornered()) &&
+        Math.hypot(button.vx, button.vy) < pinSpeedLimit
+      ) {
+        pinnedUntil = now + pinMsFor();
         pinCooldownUntil = pinnedUntil + 700;
         button.vx = 0;
         button.vy = 0;
@@ -481,8 +497,8 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
     <div className={styles.stage}>
       <h1 className={styles.heading}>Confirm your cancellation</h1>
       <p className={styles.subcopy}>
-        To protect you from accidental cancellations, the confirmation button keeps a safe distance. Click{' '}
-        <strong>Confirm Cancellation</strong> to continue, or treat yourself to Pro Max.
+        To protect you from accidental cancellations, the confirmation control stays inside our magnetic safety
+        field. Reach <strong>Confirm Cancellation</strong> when you can, or treat yourself to Pro Max.
       </p>
       <div className={styles.canvasWrap} style={{ aspectRatio: `${LOGICAL_W} / ${LOGICAL_H}` }}>
         <canvas
@@ -493,7 +509,7 @@ export default function Stage02MagneticEvasion({ dailyModifier, onComplete, onTr
           height={LOGICAL_H}
           tabIndex={0}
           role="application"
-          aria-label="Magnetic cancellation arena. Herd the Confirm Cancellation button into a corner, then click it."
+          aria-label="Magnetic cancellation arena. Steer the fleeing Confirm Cancellation button and activate it when it slows down."
         />
       </div>
       <div className={styles.row}>

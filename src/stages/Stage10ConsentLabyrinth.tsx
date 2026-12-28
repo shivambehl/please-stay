@@ -37,11 +37,19 @@ export default function Stage10ConsentLabyrinth({ onComplete, onTrapTriggered, o
   const [flips, setFlips] = useState(0);
   const completed = useRef(false);
   const solvedRef = useRef(false);
+  const cascadeTimers = useRef<number[]>([]);
+  const cascadingActive = useRef(false);
+
+  const clearCascadeTimers = () => {
+    cascadeTimers.current.forEach((id) => window.clearTimeout(id));
+    cascadeTimers.current = [];
+    cascadingActive.current = false;
+  };
 
   const allOff = toggles.every((value) => !value);
 
   const flip = (index: number) => {
-    if (solvedRef.current) return;
+    if (solvedRef.current || cascadingActive.current) return;
     sound.play('toggle');
     setFlips((f) => f + 1);
     setToggles((prev) => {
@@ -61,27 +69,39 @@ export default function Stage10ConsentLabyrinth({ onComplete, onTrapTriggered, o
   };
 
   const cascade = () => {
-    if (solvedRef.current) return;
-    solvedRef.current = true;
+    if (completed.current) return;
+    clearCascadeTimers();
+    setCascading(null);
+    setSolved(false);
+    solvedRef.current = false;
+    cascadingActive.current = true;
     onMascotSpeak('Who put that word there?! Fine… turning everything off.');
     PREFERENCES.forEach((_, i) => {
-      window.setTimeout(() => {
+      const id = window.setTimeout(() => {
         sound.play('toggle');
         setCascading(i);
         setToggles((prev) => prev.map((value, index) => (index <= i ? false : value)));
         if (i === PREFERENCES.length - 1) {
-          window.setTimeout(() => {
+          const doneId = window.setTimeout(() => {
             setCascading(null);
+            solvedRef.current = true;
             setSolved(true);
           }, 180);
+          cascadeTimers.current.push(doneId);
         }
       }, i * 90);
+      cascadeTimers.current.push(id);
     });
   };
 
   const acceptAll = () => {
+    if (completed.current) return;
     sound.play('jingle');
     onTrapTriggered('upgrade');
+    clearCascadeTimers();
+    setCascading(null);
+    solvedRef.current = false;
+    setSolved(false);
     setToggles(PREFERENCES.map(() => true));
     onMascotSpeak('All preferences accepted! Your loyalty has been upgraded.');
   };
@@ -89,6 +109,7 @@ export default function Stage10ConsentLabyrinth({ onComplete, onTrapTriggered, o
   const proceed = () => {
     if (!allOff || completed.current) return;
     completed.current = true;
+    clearCascadeTimers();
     sound.play('stage');
     onComplete({});
   };
@@ -115,6 +136,7 @@ export default function Stage10ConsentLabyrinth({ onComplete, onTrapTriggered, o
               aria-checked={on}
               className={`${s.tile} ${on ? s.tileOn : s.tileOff} ${cascading === index ? s.tileCascade : ''}`}
               onClick={() => flip(index)}
+              disabled={completed.current}
               style={{ transitionDelay: cascading !== null ? '0ms' : undefined }}
             >
               <span className={s.tileLabel}>{label}</span>

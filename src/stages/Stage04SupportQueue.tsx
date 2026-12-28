@@ -125,7 +125,6 @@ export default function Stage04SupportQueue({ onComplete, onTrapTriggered, onMas
               enterKeyHint="go"
               autoComplete="off"
               aria-label="Your position in the queue"
-              aria-describedby={editing && !atFront ? 'queue-edit-hint' : undefined}
               onFocus={(event) => {
                 setEditing(true);
                 setDraft(String(position));
@@ -155,16 +154,6 @@ export default function Stage04SupportQueue({ onComplete, onTrapTriggered, onMas
         <div className={s.progressTrack} aria-hidden="true">
           <div className={s.progressFill} style={{ width: atFront ? '100%' : `${Math.max(2, 100 - (position / START_POSITION) * 98)}%` }} />
         </div>
-        {editing && !atFront && (
-          <p className={s.editHint} id="queue-edit-hint">
-            Type <strong>1</strong>, then tap <strong>Update place</strong> or Done on your keyboard.
-          </p>
-        )}
-        {editing && !atFront && (
-          <button type="submit" className={s.updateBtn}>
-            Update place in line
-          </button>
-        )}
         {error && (
           <p className={`${styles.notice} ${styles.noticeError}`} role="alert">
             {error}

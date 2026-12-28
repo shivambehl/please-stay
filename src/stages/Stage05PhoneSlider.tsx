@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Phone, Keyboard } from 'lucide-react';
 import type { StageProps } from '../engine/types';
 import { sound } from '../engine/sound';
@@ -69,12 +70,33 @@ export default function Stage05PhoneSlider({ onComplete, onTrapTriggered, onMasc
     }
   };
 
-  const enableKeypad = () => {
-    setKeypad(true);
-    setMessage(null);
+  const focusKeypadField = () => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.focus({ preventScroll: false });
+    try {
+      const end = el.value.length;
+      el.setSelectionRange(end, end);
+    } catch {
+      /* tel inputs on some browsers */
+    }
+  };
+
+  const enableKeypad = (event?: MouseEvent | PointerEvent) => {
+    event?.preventDefault();
+    if (keypad || completed.current) return;
+    flushSync(() => {
+      setKeypad(true);
+      setMessage(null);
+    });
+    const el = inputRef.current;
+    if (el) {
+      el.readOnly = false;
+      el.tabIndex = 0;
+    }
+    focusKeypadField();
     sound.play('toggle');
     onMascotSpeak('Oh. You found the accessibility keypad. How… accessible.');
-    window.setTimeout(() => inputRef.current?.focus(), 30);
   };
 
   const upgrade = () => {
@@ -100,33 +122,7 @@ export default function Stage05PhoneSlider({ onComplete, onTrapTriggered, onMasc
       </div>
 
       <form onSubmit={verify} className={s.form}>
-        {keypad ? (
-          <div className={s.keypad}>
-            <label htmlFor="phone-keypad" className={s.inputLabel}>
-              <Keyboard size={14} aria-hidden="true" /> Enter the 10-digit code
-            </label>
-            <input
-              ref={inputRef}
-              id="phone-keypad"
-              className={`${s.input} tabular ${typed === target ? s.inputMatch : ''}`}
-              inputMode="numeric"
-              autoComplete="off"
-              pattern="[0-9]*"
-              maxLength={10}
-              value={typed}
-              placeholder="0000000000"
-              onChange={(event) => {
-                const value = event.target.value.replace(/\D/g, '').slice(0, 10);
-                setTyped(value);
-                setMessage(null);
-                if (value === target) {
-                  window.setTimeout(complete, 250);
-                }
-              }}
-            />
-            <span className={`${s.digits} tabular`}>{typed.length}/10 digits</span>
-          </div>
-        ) : (
+        {!keypad && (
           <div className={s.sliderBlock}>
             <div className={`${s.readout} tabular`} aria-live="polite">
               {sliderText}
@@ -167,6 +163,40 @@ export default function Stage05PhoneSlider({ onComplete, onTrapTriggered, onMasc
           </div>
         )}
 
+        <div className={keypad ? s.keypad : s.keypadPreload} aria-hidden={!keypad}>
+          <label htmlFor="phone-keypad" className={s.inputLabel}>
+            <Keyboard size={14} aria-hidden="true" /> Enter the 10-digit code
+          </label>
+          <input
+            ref={inputRef}
+            id="phone-keypad"
+            type="tel"
+            readOnly={!keypad}
+            tabIndex={keypad ? 0 : -1}
+            className={`${s.input} tabular ${keypad ? '' : s.inputPreload} ${typed === target ? s.inputMatch : ''}`}
+            inputMode="numeric"
+            enterKeyHint="done"
+            autoComplete="one-time-code"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            pattern="[0-9]*"
+            maxLength={10}
+            value={typed}
+            placeholder="0000000000"
+            onChange={(event) => {
+              if (!keypad) return;
+              const value = event.target.value.replace(/\D/g, '').slice(0, 10);
+              setTyped(value);
+              setMessage(null);
+              if (value === target) {
+                window.setTimeout(complete, 250);
+              }
+            }}
+          />
+          {keypad && <span className={`${s.digits} tabular`}>{typed.length}/10 digits</span>}
+        </div>
+
         {message && (
           <div className={`${styles.notice} ${styles.noticeError}`} role="alert">
             {message}
@@ -189,7 +219,7 @@ export default function Stage05PhoneSlider({ onComplete, onTrapTriggered, onMasc
         {keypad ? (
           <span className={s.footerLinkActive}>keypad</span>
         ) : (
-          <button type="button" className={s.footerLink} onClick={enableKeypad}>
+          <button type="button" className={s.footerLink} onClick={(event) => enableKeypad(event)}>
             keypad
           </button>
         )}
