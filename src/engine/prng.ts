@@ -53,7 +53,7 @@ export const DAILY_MODIFIER_DESCRIPTIONS: Record<DailyModifier, string> = {
 };
 
 export const DAILY_STAGE_COUNT = 5;
-export const CAMPAIGN_STAGE_COUNT = 12;
+export const CAMPAIGN_STAGE_COUNT = 14;
 
 export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   const copy = [...items];
@@ -67,8 +67,8 @@ export function shuffle<T>(items: readonly T[], random: () => number): T[] {
 }
 
 /**
- * Deterministically picks 5 stages from the 12-stage pool plus one modifier.
- * The boss stage (12) is always placed last so every daily run ends with the tear.
+ * Deterministically picks 5 stages from the full campaign pool plus one modifier.
+ * The boss stage (14) is always placed last so every daily run ends with the tear.
  * Selected stages otherwise keep campaign order for a coherent difficulty curve.
  */
 export function getDailyConfig(dateString: string = localDateString()): DailyConfig {

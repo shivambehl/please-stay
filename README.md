@@ -1,8 +1,8 @@
 # Please Stay
 
-**Please Stay** is a client-side dark-pattern speedrun game. Your only goal is to cancel a fictional **₹999/month CloudSynergy Pro** subscription while Synergy Sam and twelve layers of retention tricks try to keep you subscribed.
+**Please Stay** is a client-side dark-pattern speedrun game. Your only goal is to cancel a fictional **₹999/month CloudSynergy Pro** subscription while Synergy Sam and fourteen layers of retention tricks try to keep you subscribed.
 
-- 12-stage cancellation campaign with a live speedrun timer and per-stage splits
+- 14-stage cancellation campaign with a live speedrun timer and per-stage splits
 - Daily Gauntlet: a deterministic 5-stage run seeded by the local `YYYY-MM-DD` date, with one daily modifier
 - Progressive Synergy Sam mascot, from cheerful to defeated
 - Downloadable thermal receipt PNG rendered on an HTML5 Canvas at 2× resolution
@@ -42,7 +42,7 @@ src/
 ├── assets/       # geometric SVG artwork: brand, mascot, captcha, stage props
 ├── components/   # SaaS shell, mascot panel, landing screen, receipt modal
 ├── engine/       # PRNG, telemetry, sound, canvas receipt renderer
-├── stages/       # the 12 dark-pattern stages and the stage registry
+├── stages/       # the 14 dark-pattern stages and the stage registry
 └── styles/       # design tokens and global styles
 ```
 

@@ -3,13 +3,13 @@ import { CAMPAIGN_STAGE_COUNT } from '../engine/prng';
 import { STAGES, STAGE_INTROS, getStage } from './index';
 
 describe('stage registry integrity', () => {
-  it('contains exactly 12 stages with unique ids and keys', () => {
-    expect(STAGES).toHaveLength(12);
-    expect(CAMPAIGN_STAGE_COUNT).toBe(12);
-    expect(STAGES.map((stage) => stage.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    expect(new Set(STAGES.map((stage) => stage.id)).size).toBe(12);
-    expect(new Set(STAGES.map((stage) => stage.key)).size).toBe(12);
-    expect(new Set(STAGES.map((stage) => stage.title)).size).toBe(12);
+  it('contains exactly 14 stages with unique ids and keys', () => {
+    expect(STAGES).toHaveLength(14);
+    expect(CAMPAIGN_STAGE_COUNT).toBe(14);
+    expect(STAGES.map((stage) => stage.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    expect(new Set(STAGES.map((stage) => stage.id)).size).toBe(14);
+    expect(new Set(STAGES.map((stage) => stage.key)).size).toBe(14);
+    expect(new Set(STAGES.map((stage) => stage.title)).size).toBe(14);
   });
 
   it('gives every stage a valid hint', () => {
@@ -40,10 +40,12 @@ describe('stage registry integrity', () => {
     expect(titles[5]).toBe('The Hostile Terms & Conditions');
     expect(titles[8]).toBe('The Upsell Gravity Drop');
     expect(titles[10]).toBe('The Final Guilt-Trip CAPTCHA');
-    expect(titles[11]).toBe('The Tear-Away Boss Fight');
+    expect(titles[11]).toBe('The Guilt-Trip Pileup');
+    expect(titles[12]).toBe('The Mandatory Exit Interview');
+    expect(titles[13]).toBe('The Tear-Away Boss Fight');
   });
 
   it('rejects unknown stage ids', () => {
-    expect(() => getStage(13)).toThrow(/Unknown stage id/);
+    expect(() => getStage(99)).toThrow(/Unknown stage id/);
   });
 });

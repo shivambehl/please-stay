@@ -10,6 +10,8 @@ import Stage08RetentionBot from './Stage08RetentionBot';
 import Stage09UpsellGravity from './Stage09UpsellGravity';
 import Stage10ConsentLabyrinth from './Stage10ConsentLabyrinth';
 import Stage11GuiltCaptcha from './Stage11GuiltCaptcha';
+import StageGuiltPileup from './StageGuiltPileup';
+import StageExitInterview from './StageExitInterview';
 import Stage12TearAwayBoss from './Stage12TearAwayBoss';
 
 export const STAGES: readonly StageMeta[] = [
@@ -103,6 +105,22 @@ export const STAGES: readonly StageMeta[] = [
   },
   {
     id: 12,
+    key: 'guilt-pileup',
+    title: 'The Guilt-Trip Pileup',
+    goal: 'Cancel Subscription',
+    hint: 'The close buttons are fake—grab and drag the warning cards out of the way.',
+    component: StageGuiltPileup,
+  },
+  {
+    id: 13,
+    key: 'exit-interview',
+    title: 'The Mandatory Exit Interview',
+    goal: 'Cancel Subscription',
+    hint: 'Every date is fake—check all the options inside the Timezone dropdown.',
+    component: StageExitInterview,
+  },
+  {
+    id: 14,
     key: 'tear-away-boss',
     title: 'The Tear-Away Boss Fight',
     goal: 'Cancel Subscription',
@@ -129,5 +147,7 @@ export const STAGE_INTROS: Record<number, string> = {
   9: 'Careful with that token. There are some amazing offers in the way.',
   10: 'Please review your preferences. All of them. Preferably leave them on.',
   11: 'One last check to see if life without us could ever make you happy.',
-  12: 'Please… please don’t tear it. I’ll do anything. ANYTHING.',
+  12: 'Four pop-ups of pure love! You cannot cancel through sadness!',
+  13: 'Every slot is full forever. Surely you can wait until 2029?',
+  14: 'Please… please don’t tear it. I’ll do anything. ANYTHING.',
 };

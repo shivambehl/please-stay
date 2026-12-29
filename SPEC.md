@@ -94,7 +94,7 @@ Every stage renders inside the same polished B2B SaaS billing portal (`CloudSyne
 - `--keep-plan-hover`: `#047857`
 - `--warning`: `#D97706`
 - `--panic-red`: `#E11D48`
-- `--stress-level`: Dynamic CSS variable (`0.0` on Stage 1 → `1.0` on Stage 12) subtly tinting shadows, mascot aura, and top-bar warning pulse without breaking contrast.
+- `--stress-level`: Dynamic CSS variable (`0.0` on Stage 1 → `1.0` on the final campaign stage) subtly tinting shadows, mascot aura, and top-bar warning pulse without breaking contrast.
 
 ### Persistent Layout
 - **Sidebar (desktop) / Compact Plan Strip (mobile):** Non-interactive decoy items (*Dashboard*, *Synergy AI*, *Team Velocity*, *Billing & Plans [Active]*) with `lucide-react` icons, plus a live **Current Plan Card** that escalates whenever the player hits an upgrade trap (*Pro ₹999/mo* → *Enterprise ₹4,999/mo* → *Enterprise Ultra AI+ ₹19,999/mo* → *Board Member Tier ₹49,999/mo*).
@@ -171,19 +171,19 @@ export interface StageProps {
 - `mouseDistanceMetres`: Accumulated pointer travel converted via `px / 3780`.
 - `hintsUsed`: Count of hints revealed (each adds `+10,000 ms` penalty).
 
-### Rank Tiers (12-Stage Campaign)
-- **Under 65s & 0 upgrades:** `S+ — Certified Dark-Pattern Immune`
-- **Under 95s:** `S — Ruthless Unsubscriber`
-- **Under 140s:** `A — Mildly Gaslit Survivor`
-- **Under 210s:** `B — Retention Team's Favourite`
-- **210s+:** `C — Still Paying ₹999 In Spirit`
+### Rank Tiers (14-Stage Campaign)
+- **Under 75s & 0 upgrades:** `S+ — Certified Dark-Pattern Immune`
+- **Under 110s:** `S — Ruthless Unsubscriber`
+- **Under 160s:** `A — Mildly Gaslit Survivor`
+- **Under 240s:** `B — Retention Team's Favourite`
+- **240s+:** `C — Still Paying ₹999 In Spirit`
 
 ### Hint Safety Net
 - After **25 seconds** on any single stage, a subtle `"Stuck? Reveal Hint (+10s)"` button fades in at the bottom of the stage card so no player can ever soft-lock.
 
 ---
 
-## 6. All 12 Stages Specification
+## 6. All 14 Stages Specification
 
 1. **Stage 1 — The Button Swap:** Cheerful banner with `sad-cloud.svg`. Giant glowing green `"Keep My Happiness (Recommended)"` vs tiny muted `"cancel"`. First 2 hover/tap attempts smoothly swap button positions; 3rd attempt stays put and works. **Secret Skip:** `Tab` + `Enter` bypasses the swap immediately.
 2. **Stage 2 — The Magnetic Evasion (Canvas 2D):** Responsive DPR-scaled HTML5 Canvas (`640×320` logical). Drawn `"Confirm Cancellation"` button repels the pointer using inverse-square spring physics with wall friction; herd it into a corner to click/tap. Giant static `"Upgrade to Pro Max"` trap sits dead-centre. Full touch-drag + generous corner tap hitbox on mobile.
@@ -196,7 +196,9 @@ export interface StageProps {
 9. **Stage 9 — The Upsell Gravity Drop (Canvas 2D):** Responsive Canvas (`640×360` logical). Drag the `"Cancellation Token"` from the top into `shredder.svg` at the bottom while 3 orbiting `"Annual -40%"` / `"AI Add-on"` / `"Free Mug"` gravity wells pull it off course. Touching a well triggers an upgrade toast and respawns the token at top. Works with mouse and touch drag.
 10. **Stage 10 — The Consent Labyrinth:** 3×3 grid of 9 active retention toggles (*"3 AM Promo SMS"*, *"Auto-Renew Forever"*, etc.) with Lights-Out neighbour flip-backs. **Clever Solution:** Beneath the giant green `"Accept All & Stay"` button is tiny 10px muted copy: *"By continuing you agree to stay forever unless you click here."* Clicking `"here"` cascades all 9 toggles OFF and unlocks `"Continue"`.
 11. **Stage 11 — The Final Guilt-Trip CAPTCHA:** *"Select all images where you feel genuinely happy without CloudSynergy Pro."* Displays the 3×3 grid of `captcha-01.svg` through `captcha-09.svg`. Selecting tiles triggers snarky guilt captions and fails verification. **Solution:** Leave 0 tiles selected and click `"Skip / None of these"`.
-12. **Stage 12 — The Tear-Away Boss Fight:** Crisp `"ACTIVE SUBSCRIPTION CERTIFICATE"` ticket with a vertical dashed tear line and animated Synergy Sam trying to nudge the tear back up every 30%. Drag the scissors handle smoothly from `0%` to `100%` (mouse or touch) to rip the ticket in half, slam `cancelled-stamp.svg` onto the screen with a Web Audio thud + paper rip, and stop the timer.
+12. **Stage 12 — The Guilt-Trip Pileup:** Four stacked guilt modals cover `"Confirm Cancellation"`. Drag each aside (pointer/touch); fake `×` buttons shake with *"You can't just close feelings."* Green trap buttons trigger upgrades. **Secret Skip:** press `Escape` three times quickly to scatter remaining modals, then confirm.
+13. **Stage 13 — The Mandatory Exit Interview:** Full calendar with every date marked `"Full"`. Timezone `<select>` includes `"Self-Serve Cancel (No Human Empathy)"`, which unlocks `"Cancel Without Empathy"`.
+14. **Stage 14 — The Tear-Away Boss Fight:** Crisp `"ACTIVE SUBSCRIPTION CERTIFICATE"` ticket with a vertical dashed tear line and animated Synergy Sam trying to nudge the tear back up every 30%. Drag the scissors handle smoothly from `0%` to `100%` (mouse or touch) to rip the ticket in half, slam `cancelled-stamp.svg` onto the screen with a Web Audio thud + paper rip, and stop the timer.
 
 ---
 

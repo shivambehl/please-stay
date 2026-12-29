@@ -1,4 +1,5 @@
 import type { PlanTier, Rank, RunMode, RunTelemetry, StageOutcome } from './types';
+import { CAMPAIGN_STAGE_COUNT, DAILY_STAGE_COUNT } from './prng';
 
 /** 96 DPI ≈ 37.8 px/cm, so 3780 px ≈ 1 metre. */
 export const PIXELS_PER_METRE = 3780;
@@ -43,22 +44,22 @@ export function computeFinalScore(elapsedMs: number, hintsUsed: number): number 
 }
 
 const CAMPAIGN_THRESHOLDS = {
-  sPlus: 65_000,
-  s: 95_000,
-  a: 140_000,
-  b: 210_000,
+  sPlus: 75_000,
+  s: 110_000,
+  a: 160_000,
+  b: 240_000,
 };
 
 /**
- * Rank tiers from SPEC section 5. Daily Gauntlet runs contain 5 of 12 stages,
- * so their thresholds scale by 5/12 to keep the tiers equally demanding.
+ * Rank tiers from SPEC section 5. Daily Gauntlet runs contain five of CAMPAIGN_STAGE_COUNT
+ * stages, so their thresholds scale proportionally to keep the tiers equally demanding.
  */
 export function calculateRank(
   finalScoreMs: number,
   accidentalUpgrades: number,
   mode: RunMode = 'campaign',
 ): Rank {
-  const scale = mode === 'daily' ? 5 / 12 : 1;
+  const scale = mode === 'daily' ? DAILY_STAGE_COUNT / CAMPAIGN_STAGE_COUNT : 1;
   if (finalScoreMs < CAMPAIGN_THRESHOLDS.sPlus * scale && accidentalUpgrades === 0) {
     return { tier: 'S+', label: 'S+ — Certified Dark-Pattern Immune' };
   }

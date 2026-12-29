@@ -14,7 +14,7 @@
   --warning: #d97706;
   --panic-red: #e11d48;
 
-  /* 0.0 on Stage 1 → 1.0 on Stage 12 */
+  /* 0.0 on Stage 1 → 1.0 on final campaign stage */
   --stress-level: 0;
 
   --shadow-stress: rgba(79, 70, 229, calc(0.08 + var(--stress-level) * 0.04));

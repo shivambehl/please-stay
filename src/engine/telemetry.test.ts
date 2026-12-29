@@ -42,13 +42,13 @@ function telemetry(overrides: Partial<RunTelemetry> = {}): RunTelemetry {
     date: '2026-12-22',
     dailyModifier: null,
     elapsedMs: 60_000,
-    stageSplitsMs: Array.from({ length: 12 }, () => 5_000),
-    stageOutcomes: Array.from({ length: 12 }, () => 'clean' as StageOutcome),
+    stageSplitsMs: Array.from({ length: 14 }, () => 5_000),
+    stageOutcomes: Array.from({ length: 14 }, () => 'clean' as StageOutcome),
     accidentalUpgrades: 0,
     guiltPopupsDismissed: 1,
     mouseDistancePx: PIXELS_PER_METRE * 1.25,
     hintsUsed: 0,
-    totalStages: 12,
+    totalStages: 14,
     ...overrides,
   });
 }
@@ -104,32 +104,32 @@ describe('hint penalties', () => {
 
   it('lets hint penalties push a run into a lower rank', () => {
     expect(calculateRank(computeFinalScore(60_000, 0), 0).tier).toBe('S+');
-    expect(calculateRank(computeFinalScore(60_000, 1), 0).tier).toBe('S');
+    expect(calculateRank(computeFinalScore(65_000, 1), 0).tier).toBe('S');
   });
 });
 
 describe('rank tier cutoffs', () => {
   it('applies the campaign thresholds', () => {
-    expect(calculateRank(64_999, 0).tier).toBe('S+');
-    expect(calculateRank(64_999, 0).label).toBe('S+ — Certified Dark-Pattern Immune');
-    expect(calculateRank(64_999, 1).tier).toBe('S');
-    expect(calculateRank(65_000, 0).tier).toBe('S');
-    expect(calculateRank(94_999, 0).label).toBe('S — Ruthless Unsubscriber');
-    expect(calculateRank(95_000, 0).tier).toBe('A');
-    expect(calculateRank(139_999, 0).label).toBe('A — Mildly Gaslit Survivor');
-    expect(calculateRank(140_000, 0).tier).toBe('B');
-    expect(calculateRank(209_999, 0).label).toBe("B — Retention Team's Favourite");
-    expect(calculateRank(210_000, 0).tier).toBe('C');
+    expect(calculateRank(74_999, 0).tier).toBe('S+');
+    expect(calculateRank(74_999, 0).label).toBe('S+ — Certified Dark-Pattern Immune');
+    expect(calculateRank(74_999, 1).tier).toBe('S');
+    expect(calculateRank(75_000, 0).tier).toBe('S');
+    expect(calculateRank(109_999, 0).label).toBe('S — Ruthless Unsubscriber');
+    expect(calculateRank(110_000, 0).tier).toBe('A');
+    expect(calculateRank(159_999, 0).label).toBe('A — Mildly Gaslit Survivor');
+    expect(calculateRank(160_000, 0).tier).toBe('B');
+    expect(calculateRank(239_999, 0).label).toBe("B — Retention Team's Favourite");
+    expect(calculateRank(240_000, 0).tier).toBe('C');
     expect(calculateRank(500_000, 0).label).toBe('C — Still Paying ₹999 In Spirit');
   });
 
-  it('scales daily thresholds by 5/12', () => {
-    const scale = 5 / 12;
-    expect(calculateRank(65_000 * scale - 1, 0, 'daily').tier).toBe('S+');
-    expect(calculateRank(65_000 * scale, 0, 'daily').tier).toBe('S');
-    expect(calculateRank(95_000 * scale, 0, 'daily').tier).toBe('A');
-    expect(calculateRank(140_000 * scale, 0, 'daily').tier).toBe('B');
-    expect(calculateRank(210_000 * scale, 0, 'daily').tier).toBe('C');
+  it('scales daily thresholds by 5/14', () => {
+    const scale = 5 / 14;
+    expect(calculateRank(75_000 * scale - 1, 0, 'daily').tier).toBe('S+');
+    expect(calculateRank(75_000 * scale, 0, 'daily').tier).toBe('S');
+    expect(calculateRank(110_000 * scale, 0, 'daily').tier).toBe('A');
+    expect(calculateRank(160_000 * scale, 0, 'daily').tier).toBe('B');
+    expect(calculateRank(240_000 * scale, 0, 'daily').tier).toBe('C');
   });
 });
 

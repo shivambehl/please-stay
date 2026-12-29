@@ -629,6 +629,37 @@ function buildSolvers(ctx) {
       log.push(`    skip tap hit ${skip.hit} at ${Math.round(skip.x)},${Math.round(skip.y)}`);
     },
 
+    'We need to process your feelings first': async () => {
+      const modals = page.locator('[data-guilt-modal]:not([aria-hidden="true"])');
+      let remaining = await modals.count();
+      for (let round = 0; round < 6 && remaining > 0; round += 1) {
+        const modal = modals.first();
+        const header = modal.locator('header').first();
+        const box = await header.boundingBox();
+        if (!box) break;
+        const cx = box.x + box.width * 0.4;
+        const cy = box.y + box.height / 2;
+        const endX = cx + (round % 2 === 0 ? 170 : -170);
+        await input.press(cx, cy);
+        for (let step = 1; step <= 12; step += 1) {
+          await input.move(cx + ((endX - cx) * step) / 12, cy);
+          await sleep(18);
+        }
+        await input.release(endX, cy);
+        await sleep(350);
+        remaining = await modals.count();
+      }
+      await shot('stage12-guilt-cleared');
+      await input.tapLocator(buttonByText('Confirm Cancellation'));
+    },
+
+    'Schedule your mandatory exit interview': async () => {
+      await page.locator('select[aria-label="Timezone"]').selectOption('self-serve');
+      await sleep(450);
+      await shot('stage13-exit-self-serve');
+      await input.tapLocator(buttonByText('Cancel Without Empathy'));
+    },
+
     'Tear up your subscription certificate': async () => {
       const scissors = page.locator('button[aria-label^="Scissors handle"]');
       await scissors.scrollIntoViewIfNeeded();
@@ -674,6 +705,9 @@ const SPOILER_WORDS = [
   'Gravity',
   'Labyrinth',
   'CAPTCHA',
+  'Guilt',
+  'Exit Interview',
+  'Timezone',
   'Tear',
   'keypad',
   '/sudo',
@@ -919,7 +953,7 @@ async function runJourney(browser, baseUrl, options) {
         const openAfter = await page.locator('details').filter({ hasText: 'View Per-Stage Splits' }).evaluate((el) => el.open);
         result.checks.splits = { initiallyOpen, openAfter, rows: splitRows };
         log.push(`Per-stage splits: initiallyOpen=${initiallyOpen} openAfter=${openAfter} rows=${JSON.stringify(splitRows)}`);
-        const expectedRows = mode === 'daily' ? 5 : 12;
+        const expectedRows = mode === 'daily' ? 5 : 14;
         if (initiallyOpen) fail('Per-stage splits table was open before it was requested');
         if (!openAfter) fail('Per-stage splits table did not open');
         if (splitRows.length !== expectedRows) fail(`Per-stage splits table has ${splitRows.length} rows, expected ${expectedRows}`);
@@ -1027,7 +1061,7 @@ async function runJourney(browser, baseUrl, options) {
         if (Number(reset.stress) !== 0) fail(`Stress level did not reset: ${reset.stress}`);
         if (!reset.mascot?.includes('sam-01')) fail(`Mascot did not reset to sam-01: ${reset.mascot}`);
         if (reset.receiptOpen) fail('Receipt modal stayed open after Speedrun Again');
-        if (!/Stage 1 of 12/.test(reset.stage)) fail(`Replay did not return to stage 1: ${reset.stage}`);
+        if (!/Stage 1 of 14/.test(reset.stage)) fail(`Replay did not return to stage 1: ${reset.stage}`);
       }
 
       if (mode === 'daily') {

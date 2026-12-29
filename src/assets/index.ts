@@ -47,13 +47,13 @@ export const MASCOT_ALT: Record<MascotMood, string> = {
   defeated: 'Synergy Sam defeated, waving a tiny white flag',
 };
 
-/** Maps a campaign stage id (1–12) to Synergy Sam's emotional state. */
+/** Maps a campaign stage id (1–14) to Synergy Sam's emotional state. */
 export function moodForStage(stageId: number, finished = false): MascotMood {
   if (finished) return 'defeated';
   if (stageId <= 2) return 'cheerful';
-  if (stageId <= 4) return 'concerned';
-  if (stageId <= 6) return 'sweating';
-  if (stageId <= 8) return 'pleading';
+  if (stageId <= 5) return 'concerned';
+  if (stageId <= 8) return 'sweating';
+  if (stageId <= 11) return 'pleading';
   return 'unhinged';
 }
 

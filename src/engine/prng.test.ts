@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CAMPAIGN_STAGE_COUNT,
   DAILY_MODIFIERS,
   DAILY_STAGE_COUNT,
   getDailyConfig,
@@ -70,12 +71,12 @@ describe('Daily Gauntlet determinism', () => {
       const config = getDailyConfig(date);
       expect(config.stageIds).toHaveLength(DAILY_STAGE_COUNT);
       expect(new Set(config.stageIds).size).toBe(DAILY_STAGE_COUNT);
-      expect(config.stageIds[config.stageIds.length - 1]).toBe(12);
+      expect(config.stageIds[config.stageIds.length - 1]).toBe(14);
       const leading = config.stageIds.slice(0, -1);
       expect([...leading].sort((a, b) => a - b)).toEqual(leading);
       leading.forEach((id) => {
         expect(id).toBeGreaterThanOrEqual(1);
-        expect(id).toBeLessThanOrEqual(11);
+        expect(id).toBeLessThanOrEqual(CAMPAIGN_STAGE_COUNT - 1);
       });
       expect(DAILY_MODIFIERS).toContain(config.modifier);
     }

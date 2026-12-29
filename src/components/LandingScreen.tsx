@@ -1,6 +1,7 @@
 import { CalendarDays, Timer, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
 import { brand, mascots } from '../assets';
 import {
+  CAMPAIGN_STAGE_COUNT,
   DAILY_MODIFIER_DESCRIPTIONS,
   DAILY_MODIFIER_LABELS,
   getDailyConfig,
@@ -52,7 +53,7 @@ export default function LandingScreen({ muted, onToggleMute, onStart }: LandingS
           </h1>
           <p className={styles.lead}>
             Your only goal: cancel a fictional <strong>₹999/month CloudSynergy Pro</strong> subscription. Synergy Sam and
-            twelve layers of retention tricks would really prefer that you didn&apos;t. Beat the clock.
+            {CAMPAIGN_STAGE_COUNT} layers of retention tricks would really prefer that you didn&apos;t. Beat the clock.
           </p>
 
           <div className={styles.modes}>
@@ -61,9 +62,11 @@ export default function LandingScreen({ muted, onToggleMute, onStart }: LandingS
                 <Timer size={20} aria-hidden="true" />
               </span>
               <span className={styles.modeTitle}>Start Speedrun</span>
-              <span className={styles.modeText}>The full 12-stage cancellation campaign. Every dark pattern, in order.</span>
+              <span className={styles.modeText}>
+                The full {CAMPAIGN_STAGE_COUNT}-stage cancellation campaign. Every dark pattern, in order.
+              </span>
               <span className={styles.modeMeta}>
-                <span className={styles.tag}>12 stages</span>
+                <span className={styles.tag}>{CAMPAIGN_STAGE_COUNT} stages</span>
                 <span className={styles.tag}>
                   <Trophy size={10} aria-hidden="true" /> Best: {campaignBest ? formatTime(campaignBest.finalScoreMs) : '—'}
                 </span>
